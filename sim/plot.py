@@ -1,0 +1,20 @@
+import numpy as np, json, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+d=json.load(open('sonuc.json')); nc=np.load('res_nocal.npy'); c=np.load('res_cal.npy')
+st=np.load('step.npy'); es=np.load('estop.npy'); m=json.load(open('estop_meta.json'))
+tg=np.linspace(-80,80,20)
+fig,ax=plt.subplots(2,2,figsize=(12,8))
+a=ax[0,0]; a.plot(st[:,0],st[:,1],lw=1.5); a.axhline(40,ls='--',c='gray'); a.set_title('Konum adım cevabı: −40° → +40°'); a.set_xlabel('t (s)'); a.set_ylabel('açı (°)'); a.grid(alpha=.3)
+a=ax[0,1]
+for r in range(3):
+    a.plot(tg,nc[:,r],'o',c='tab:red',ms=4,label='kalibrasyonsuz' if r==0 else None)
+    a.plot(tg,c[:,r],'o',c='tab:blue',ms=4,label='9 noktalı kalibrasyon' if r==0 else None)
+a.axhspan(-1,1,color='tab:green',alpha=.12,label='hedef ±1°'); a.axhline(0,c='k',lw=.5)
+a.set_title('Konum hatası (20 hedef × 3 tekrar)'); a.set_xlabel('hedef açı (°)'); a.set_ylabel('hata (°)'); a.legend(fontsize=8); a.grid(alpha=.3)
+a=ax[1,0]; t=(es[:,0]-m['tp'])*1000; k=(t>-30)&(t<80)
+a.plot(t[k],es[k,4],label='X hattı (röle çıkışı, V)'); a.plot(t[k],es[k,3],label='VM (sürücü beslemesi, V)'); a.plot(t[k],es[k,2]*10,label='motor akımı ×10 (A)')
+a.axvline(0,c='r',ls='--'); a.text(1,11,'butona basıldı',color='r',fontsize=8)
+a.set_title('Acil durdurma zaman çizelgesi (60°/s seyirde)'); a.set_xlabel('basıştan sonra süre (ms)'); a.legend(fontsize=8); a.grid(alpha=.3)
+a=ax[1,1]; sp=list(d['kayma_hiz'].keys()); a.bar(sp,[d['kayma_hiz'][s] for s in sp]); a.axhline(2,c='r',ls='--',label='hedef ≤2°')
+a.set_title('Güç kesildikten sonra kayma – hıza göre'); a.set_xlabel('platform hızı (°/s)'); a.set_ylabel('ortalama kayma (°)'); a.legend(fontsize=8); a.grid(alpha=.3,axis='y')
+fig.suptitle('SİMÜLASYON – varsayılan motor/pot parametreleriyle, gerçek ölçüm değildir',color='tab:red',fontsize=11)
+fig.tight_layout(); fig.savefig('simulasyon_sonuclari.png',dpi=130)
