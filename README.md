@@ -68,6 +68,25 @@ Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, rö
 
 Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 
+## Malzeme durumu
+
+| Malzeme | Durum |
+|---|---|
+| STM32F407G-DISC1 + mini-USB kablo | Elimde |
+| Çift milli TT redüktörlü motor | Elimde |
+| 10 kΩ lineer potansiyometre (2 adet) | Elimde |
+| L298N motor sürücü | Elimde |
+| 12 V röle modülü (JQC-3F) | Elimde |
+| 6 bacaklı buton (acil stop), kırmızı panel buton (reset), yedek buton | Elimde |
+| 1N5819 diyot, 10 kΩ / 3,3 kΩ / 1 kΩ direnç, 100 nF ve 470 µF kondansatör, LED | Elimde |
+| Breadboard, jumper kablolar, zil teli, DC jak | Elimde |
+| 12 V adaptör | Elimde |
+| Makaralı mikro switch (3 adet) | Elimde (yedekte, şu an kullanılmıyor) |
+| Puzzle kutusu (mekanik gövde) | Elimde |
+| A3 açı ölçeği çıktısı | ___ |
+| Osiloskop | Yok (bölüm laboratuvarında kullanılacak) |
+| Enkoderli 25GA-370 motor, TB6612FNG | Yok (yerelde bulunamadı; yerlerine TT motor + potansiyometre ve L298N) |
+
 <p>
 <img src="docs/foto/kurulum_genel.jpg" width="48%" alt="Kurulumun genel görünümü">
 <img src="docs/foto/motor_potansiyometre.jpg" width="48%" alt="Kapağın altında motor ve potansiyometre">
