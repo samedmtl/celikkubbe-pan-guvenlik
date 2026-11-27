@@ -100,9 +100,25 @@ Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 | `sim/sim.py` | Aynı modelin Python sürümü: testleri çalıştırır, `sonuc.json` ve ham verileri üretir |
 | `sim/plot.py` | Sonuç grafiği |
 | `sim/veri/*.csv` | Ham deneme verileri: konumlama (60), acil durdurma (30), sınır (100) |
+| `firmware/pan_kontrol/pan_kontrol.ino` | STM32F407 yazılımı: 1 kHz PID, 9 noktaya kadar kalibrasyon, ±89° yazılım sınırı, X hattı izleme, seri komutlar ve CSV kaydı |
+| `docs/devre_semasi.svg` | Acil durdurma ve sürücü devre şeması |
 | `docs/` | Açı ölçeği, sonuç grafiği, bağlantı listesi, kurulum fotoğrafları |
 
 Simülasyonu yeniden çalıştırmak için: `python3 sim/sim.py && python3 sim/plot.py` (numpy, matplotlib).
+
+## STM32 yazılımı
+
+Kontrol algoritması dijital ikizdekiyle aynıdır. Arduino IDE + STM32duino ile yüklenir:
+
+- Kart: Discovery → STM32F407G-DISC1
+- USB support: CDC (generic 'Serial' supersede U(S)ART). Seri bağlantı CN5 micro-USB üzerinden.
+- Upload method: STM32CubeProgrammer (SWD). Yükleme CN1 mini-USB (ST-LINK) üzerinden.
+
+Seri komutlar (115200): `G <açı>` hedefe git, `S` dur, `K <açı>` kalibrasyon noktası ekle (ibre ölçekte o açıyı gösterirken), `KS` / `KC` kalibrasyonu göster / sil, `L 1` / `L 0` CSV kaydı, `P` durum. Motor ya da açı ters yöne çalışırsa koddaki `MOTOR_SIGN` / `ANGLE_SIGN` değerini −1 yap.
+
+Durum: kod sözdizimi kontrolünden geçti, henüz kartta denenmedi. Pin seçimleri (PA1, PA2, PE9–PE11) ve CDC ayarı ilk yüklemede doğrulanacak.
+
+![Devre şeması](docs/devre_semasi.svg)
 
 ## Benzer çalışmalar
 
@@ -165,6 +181,6 @@ Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler 
 - [x] Malzemeler ve çalışma ortamı
 - [x] Dijital ikiz ve simülasyonla doğrulama
 - [ ] Fiziksel düzenek: acil durdurma devresinde röle tutma testi (hata ayıklama sürüyor)
-- [ ] STM32 yazılımı (PID, kalibrasyon, sınır, X hattı izleme)
+- [x] STM32 yazılımı yazıldı (PID, kalibrasyon, sınır, X hattı izleme); kartta denenmedi
 - [ ] Fiziksel ölçümler ve dijital ikizle karşılaştırma
 - [ ] Rapor ve sunum
