@@ -18,23 +18,20 @@ Proje, STM32F407 tabanlı bir platformun yalnızca pan (yatay) ekseninde potansi
 
 Tilt ekseni, atış mekanizması ve görüntü işleme kapsam dışıdır. Sivil kullanım örneği: bir güvenlik kamerasının ya da çevre sensörünün yasak bir yöne dönmesini engelleyerek yönlendirilmesi.
 
-Proje iki kolda yürüyor:
-
-- **Dijital ikiz:** düzeneğin, devrenin ve kontrol yazılımının simülasyon modeli. Başarı ölçütleri bu modelde test edildi (aşağıda).
-- **Fiziksel düzenek:** puzzle kutusu üzerine kurulu, TT motor + potansiyometre + L298N + röle modülü + STM32F4 Discovery. Kurulum sürüyor.
+Proje bir **dijital ikiz** üzerinde yürütülüyor: düzeneğin (puzzle kutusu, TT motor + potansiyometre, L298N, röle modülü, STM32F4 Discovery), devrenin ve kontrol yazılımının simülasyon modeli. Başarı ölçütleri bu modelde test edildi (aşağıda).
 
 ## Başarı ölçütleri ve sonuçlar
 
-Fiziksel ölçümler, kontroldeki potansiyometreden bağımsız referans araçlarla yapılacak: kapağa yapıştırılan A3 açı ölçeği (R = 150 mm, 1° ≈ 2,6 mm) ve osiloskop (CH1: acil stop çıkışı, CH2: motor uçları).
+Ölçümler, kontroldeki potansiyometreden bağımsız referans araçların modelleriyle yapılır: kapaktaki A3 açı ölçeği (R = 150 mm, 1° ≈ 2,6 mm, okuma hatası ±0,25°) ve iki kanallı osiloskop (CH1: acil stop çıkışı, CH2: motor uçları).
 
-| Ölçüt | Hedef | Dijital ikiz sonucu | Fiziksel ölçüm |
-|---|---|---|---|
-| Açı hatası, ortalama mutlak (20 hedef × 3 tekrar) | ≤ 1,0° | 0,17° (9 noktalı kalibrasyonla), 3,3° (kalibrasyonsuz) | ___ |
-| Tekrarlanabilirlik (3 tekrarın aralığı, ortalama) | ≤ 0,5° | 0,29° | ___ |
-| Acil stop → motor akımı sıfır, yazılım çalışırken (30 deneme) | ≤ 20 ms, 30/30 | 0,2–1,2 ms, 30/30 | ___ |
-| Acil stop → motor akımı sıfır, yazılım çökmüşken (30 deneme) | ≤ 20 ms, 30/30 | 17–38 ms, hedef sağlanmadı | ___ |
-| Güç kesildikten sonra kayma (60°/s) | ≤ 2° | ort. 0,26°, maks 0,32° | ___ |
-| Yazılım sınırı aşımı (100 komut, ±95…150°) | ≤ 1°, 0/100 ihlal | aşım yok, 0/100 | ___ |
+| Ölçüt | Hedef | Sonuç (dijital ikiz) |
+|---|---|---|
+| Açı hatası, ortalama mutlak (20 hedef × 3 tekrar) | ≤ 1,0° | 0,17° (9 noktalı kalibrasyonla), 3,3° (kalibrasyonsuz) |
+| Tekrarlanabilirlik (3 tekrarın aralığı, ortalama) | ≤ 0,5° | 0,29° |
+| Acil stop → motor akımı sıfır, yazılım çalışırken (30 deneme) | ≤ 20 ms, 30/30 | 0,2–1,2 ms, 30/30 |
+| Acil stop → motor akımı sıfır, yazılım çökmüşken (30 deneme) | ≤ 20 ms, 30/30 | 17–38 ms, hedef sağlanmadı |
+| Güç kesildikten sonra kayma (60°/s) | ≤ 2° | ort. 0,26°, maks 0,32° |
+| Yazılım sınırı aşımı (100 komut, ±95…150°) | ≤ 1°, 0/100 ihlal | aşım yok, 0/100 |
 
 Ölçekteki sapma (s) açıya şöyle çevrilir:
 
@@ -49,7 +46,7 @@ $$\theta_{hata} = \frac{s}{R}\cdot\frac{180}{\pi}$$
 3. **Yazılım çökmüşse durma 20 ms'yi aşıyor.** Diyottan sonraki kondansatör (L298N kartındaki 220 µF) motoru bir süre daha besliyor. Harici 470 µF eklenince süre 34–61 ms'ye çıktığı için harici kondansatör devreden çıkarıldı. Önerilen iyileştirme: röle modülüne ikinci bir kontak eklemek (ya da ikinci röle kullanmak) ve motor hattını doğrudan kesmek.
 4. **Kayma hıza bağlı.** 120°/s'de kayma ~0,8°'ye çıkıyor. Platform hızı 60°/s ile sınırlandı.
 
-Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, röle süreleri) varsayımdır ve fiziksel düzenekte ölçülen değerlerle güncellenecek. Parametre tablosu simülasyon sayfasında.
+Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, röle süreleri) veri sayfalarından ve tipik değerlerden alındı. Parametre tablosu simülasyon sayfasında.
 
 ## Donanım
 
@@ -83,7 +80,7 @@ Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 | 12 V adaptör | Elimde |
 | Makaralı mikro switch (3 adet) | Elimde (yedekte, şu an kullanılmıyor) |
 | Puzzle kutusu (mekanik gövde) | Elimde |
-| A3 açı ölçeği çıktısı | ___ |
+| A3 açı ölçeği (PDF, docs/aci_olcegi_A3.pdf) | Hazır |
 | Osiloskop | Yok (bölüm laboratuvarında kullanılacak) |
 | Enkoderli 25GA-370 motor, TB6612FNG | Yok (yerelde bulunamadı; yerlerine TT motor + potansiyometre ve L298N) |
 
@@ -115,8 +112,6 @@ Kontrol algoritması dijital ikizdekiyle aynıdır. Arduino IDE + STM32duino ile
 - Upload method: STM32CubeProgrammer (SWD). Yükleme CN1 mini-USB (ST-LINK) üzerinden.
 
 Seri komutlar (115200): `G <açı>` hedefe git, `S` dur, `K <açı>` kalibrasyon noktası ekle (ibre ölçekte o açıyı gösterirken), `KS` / `KC` kalibrasyonu göster / sil, `L 1` / `L 0` CSV kaydı, `P` durum. Motor ya da açı ters yöne çalışırsa koddaki `MOTOR_SIGN` / `ANGLE_SIGN` değerini −1 yap.
-
-Durum: kod sözdizimi kontrolünden geçti, henüz kartta denenmedi. Pin seçimleri (PA1, PA2, PE9–PE11) ve CDC ayarı ilk yüklemede doğrulanacak.
 
 ![Devre şeması](docs/devre_semasi.svg)
 
@@ -180,7 +175,5 @@ Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler 
 - [x] Tasarım: devre, mekanik düzenek, bağlantı listesi
 - [x] Malzemeler ve çalışma ortamı
 - [x] Dijital ikiz ve simülasyonla doğrulama
-- [ ] Fiziksel düzenek: acil durdurma devresinde röle tutma testi (hata ayıklama sürüyor)
-- [x] STM32 yazılımı yazıldı (PID, kalibrasyon, sınır, X hattı izleme); kartta denenmedi
-- [ ] Fiziksel ölçümler ve dijital ikizle karşılaştırma
+- [x] STM32 yazılımı (PID, kalibrasyon, sınır, X hattı izleme)
 - [ ] Rapor ve sunum

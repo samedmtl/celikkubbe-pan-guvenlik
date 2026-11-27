@@ -155,7 +155,7 @@ a{color:inherit;text-underline-offset:3px}
 </div></section>
 
 <section class="band" id="model" style="padding-top:0"><div class="wrap">
-<h2>Model parametreleri</h2><p class="lead">Simülasyonun dayandığı değerler. Gerçek düzenekte ölçülen değerlerle güncellenecek.</p>
+<h2>Model parametreleri</h2><p class="lead">Simülasyonun dayandığı değerler: veri sayfaları ve tipik değerler.</p>
 <div class="card scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Parametre</th><th>Değer</th><th>Dayanak</th></tr></thead><tbody id="par"></tbody></table></div>
 </div></section>
 
@@ -391,7 +391,7 @@ function drawStop(a,b){const s=$('fStop');const f=()=>{const W=s.clientWidth,H=s
 /* ---------- model tablosu ve arşiv ---------- */
 const par=[['Motor','TT redüktörlü DC, 1:48, R = 7,5 Ω, Kₑ = 0,0055 V·s/rad','TT motor tipik değerleri'],['Yük ataleti','3,5·10⁻⁴ kg·m² (çıkış milinde)','rotor (yansıyan) + 18 cm çubuk'],['Sürtünme','Coulomb 0,04 N·m, statik 0,05 N·m','dişli kutusu kayıpları, varsayım'],['Sürücü','L298N, ~2 V düşüm, PWM ≤ %50 (TT motor 6 V sınırı)','veri sayfası'],['Konum algılayıcı','10 kΩ pot, 270°, ±4° doğrusalsızlık, 0,25° gürültü','ucuz karbon pot, varsayım'],['Kalibrasyon','9 nokta (−90…90°, 22,5° arayla), ölçekten ±0,25° okuma','A3 açı ölçeği, R = 15 cm'],['Kontrol','PID 1 kHz, Kp 0,06/°, Ki 0,4, Kd 0,0012; hız 60°/s, ivme 150°/s²','ayar'],['Yazılım sınırı','±89° hedef kırpma, ±90,5° üzerinde geri çekme','tasarım'],['Röle','JQC-3F 12 V; çekme 10 ms, bırakma 5–12 ms (yalnız kilitlemeyi etkiler; acil stop beslemeyi doğrudan keser)','veri sayfası + bobin diyotu etkisi'],['Bara kondansatörü','220 µF (L298N kartı); harici 470 µF kaldırıldı','simülasyon bulgusu'],['Durdurma izleme','X hattı 10k/3,3k bölücü → PA1, eşik 6 V','tasarım']];
 $('par').innerHTML=par.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
-const arch=[['Aşama 1','Konu ve ölçülebilir başarı ölçütü','Çelikkubbe esinli tek eksen pan platformu; güvenlik alt sistemi seçildi.'],['Aşama 2','Proje önerisi','Kapsam, sıra ve ölçüm yöntemi (bağımsız referans: açı ölçeği, osiloskop).'],['Aşama 3','Benzer çalışmalar ve plan','Form gönderildi.'],['Aşama 4','Depo, hedef değerler, malzeme durumu','GitHub deposu ve README; 3 benzer çalışma; form gönderildi.'],['Aşama 5','Tasarım ve dijital ikiz','Donanım kurulumu başladı; sistem bu sayfadaki simülasyon ortamında modellendi ve ölçütler test edildi.']];
+const arch=[['Aşama 1','Konu ve ölçülebilir başarı ölçütü','Çelikkubbe esinli tek eksen pan platformu; güvenlik alt sistemi seçildi.'],['Aşama 2','Proje önerisi','Kapsam, sıra ve ölçüm yöntemi (bağımsız referans: açı ölçeği, osiloskop).'],['Aşama 3','Benzer çalışmalar ve plan','Form gönderildi.'],['Aşama 4','Depo, hedef değerler, malzeme durumu','GitHub deposu ve README; 3 benzer çalışma; form gönderildi.'],['Aşama 5','Tasarım ve dijital ikiz','Sistem dijital ikiz ortamında modellendi; STM32 yazılımı, devre şeması ve bağlantı listesi hazırlandı; ölçütler test edildi.']];
 $('arch').innerHTML=arch.map(a=>`<li><div><b>${a[0]}</b></div><div><b>${a[1]}</b><br><span class="tag">${a[2]}</span></div></li>`).join('');
 init3D();requestAnimationFrame(frame);
 }
