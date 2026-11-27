@@ -1,31 +1,89 @@
 # Çelikkubbe Pan Ekseni: Konum Kontrolü ve Güvenlik Alt Sistemi
 
 KKÜ Elektrik-Elektronik Mühendisliği, Bitirme Projesi 2026-27 Güz
-Nurullah Samed Mutlu
+Nurullah Samed Mutlu · Danışman: Arş. Gör. Dr. Meral Kılıçarslan Ouach
+
+**Dijital ikiz (simülasyon sayfası):** https://samedmtl.github.io/celikkubbe-pan-guvenlik/
 
 ## Proje
 
-TEKNOFEST Çelikkubbe Hava Savunma Sistemleri yarışmasındaki nişan platformundan esinlenen, tek eksenli (pan) bir platformda enkoder geri beslemeli konum kontrolü ve yazılımdan bağımsız çalışan güvenlik alt sistemi.
+TEKNOFEST Çelikkubbe Hava Savunma Sistemleri yarışmasındaki nişan platformundan esinlenen, tek eksenli (pan) bir platformda geri beslemeli konum kontrolü ve yazılımdan bağımsız çalışan güvenlik alt sistemi.
 
 ## Kapsam (tek eksen)
 
-Bu proje, ESP32 tabanlı bir platformun yalnızca pan (yatay) ekseninde enkoder geri beslemeli konum kontrolünü ve bu eksene ait güvenlik alt sistemini tasarlayıp ölçmeyi kapsar. Güvenlik alt sistemi, motor gücünü fiziksel olarak kesen donanımsal acil durdurmadan (mandallı buton ve kendini tutan röle) ve yazılım + uç anahtarıyla açı sınırlamadan oluşur. Tilt ekseni, atış mekanizması ve görüntü işleme bu aşamanın kapsamında değildir; tilt ekseni Bitirme 2'de isteğe bağlıdır. Sivil kullanım örneği: bir güvenlik kamerasının ya da çevre sensörünün yasak bir yöne dönmesini engelleyerek yönlendirilmesi.
+Proje, STM32F407 tabanlı bir platformun yalnızca pan (yatay) ekseninde potansiyometre geri beslemeli konum kontrolünü ve bu eksene ait güvenlik alt sistemini kapsar. Güvenlik alt sistemi iki katmanlıdır:
 
-## Başarı ölçütleri
+1. **Donanımsal acil durdurma:** NC acil stop butonu ve kendini tutan röle, motor sürücüsünün beslemesini fiziksel olarak keser. Güç, reset butonuna basılmadan geri gelmez. Yazılım çökse de çalışır.
+2. **Yazılım açı sınırı:** hedef açı ±89°'ye kırpılır, ±90,5° aşılırsa platform geri çekilir. Ayrıca yazılım, X hattını (röle çıkışı) PA1 üzerinden izler ve güç kesildiğinde PWM'i hemen kapatır. Güç geri geldiğinde sistem kendiliğinden hareket etmez, yeni komut bekler.
 
-Ölçümler, kontrolde kullanılan enkoderden bağımsız referans araçlarla yapılır.
+Tilt ekseni, atış mekanizması ve görüntü işleme kapsam dışıdır. Sivil kullanım örneği: bir güvenlik kamerasının ya da çevre sensörünün yasak bir yöne dönmesini engelleyerek yönlendirilmesi.
 
-| Ölçüt | Hedef değer | Referans araç | Nasıl ölçülür |
+Proje iki kolda yürüyor:
+
+- **Dijital ikiz:** düzeneğin, devrenin ve kontrol yazılımının simülasyon modeli. Başarı ölçütleri bu modelde test edildi (aşağıda).
+- **Fiziksel düzenek:** puzzle kutusu üzerine kurulu, TT motor + potansiyometre + L298N + röle modülü + STM32F4 Discovery. Kurulum sürüyor.
+
+## Başarı ölçütleri ve sonuçlar
+
+Fiziksel ölçümler, kontroldeki potansiyometreden bağımsız referans araçlarla yapılacak: kapağa yapıştırılan A3 açı ölçeği (R = 150 mm, 1° ≈ 2,6 mm) ve osiloskop (CH1: acil stop çıkışı, CH2: motor uçları).
+
+| Ölçüt | Hedef | Dijital ikiz sonucu | Fiziksel ölçüm |
 |---|---|---|---|
-| Hedef açıya göre açı hatası | Ortalama mutlak hata ≤ 1,0°, tekrarlanabilirlik ≤ 0,5° (20 hedef × 3 tekrar) | Mile bağlı işaretçi + basılı açı ölçeği (R = 300 mm) | Platform hedef açıya gönderilir, işaretçinin ölçekte gösterdiği açı okunur |
-| Acil durdurma sonrası durma süresi | Butona basıştan motor geriliminin sıfırlanmasına ≤ 20 ms (30/30 deneme); durma sonrası kayma ≤ 2° | Osiloskop (kanal 1: buton hattı, kanal 2: motor uçları) + açı ölçeği | Motor ___ hızında dönerken butona basılır, iki kanal arasındaki süre okunur |
-| Sınır açısını aşma | Yazılım sınırı: ≤ 1° (0/100 ihlal); yalnız uç anahtarı (yazılım limiti kapalı): ≤ 3° (20/20 deneme) | Basılı açı ölçeği | Platform sınır açısına (±___°) sürülür, sınırın ne kadar aşıldığı okunur |
+| Açı hatası, ortalama mutlak (20 hedef × 3 tekrar) | ≤ 1,0° | 0,17° (9 noktalı kalibrasyonla), 3,3° (kalibrasyonsuz) | ___ |
+| Tekrarlanabilirlik (3 tekrarın aralığı, ortalama) | ≤ 0,5° | 0,29° | ___ |
+| Acil stop → motor akımı sıfır, yazılım çalışırken (30 deneme) | ≤ 20 ms, 30/30 | 0,2–1,2 ms, 30/30 | ___ |
+| Acil stop → motor akımı sıfır, yazılım çökmüşken (30 deneme) | ≤ 20 ms, 30/30 | 17–38 ms, hedef sağlanmadı | ___ |
+| Güç kesildikten sonra kayma (60°/s) | ≤ 2° | ort. 0,26°, maks 0,32° | ___ |
+| Yazılım sınırı aşımı (100 komut, ±95…150°) | ≤ 1°, 0/100 ihlal | aşım yok, 0/100 | ___ |
 
 Ölçekteki sapma (s) açıya şöyle çevrilir:
 
 $$\theta_{hata} = \frac{s}{R}\cdot\frac{180}{\pi}$$
 
-Hedef değerler öğrenci projesi için önerilen değerlerdir; aşağıdaki benzer çalışmalar ve ilk ölçümlerle doğrulanacaktır.
+![Simülasyon sonuçları](docs/simulasyon_sonuclari.png)
+
+### Dijital ikizden çıkan tasarım bulguları
+
+1. **Potansiyometre kalibrasyonu şart.** Ucuz karbon potansiyometrenin doğrusalsızlığı (modelde ±4°) kalibrasyonsuz hatayı 3,3°'ye çıkarıyor. Açı ölçeği üzerinde 9 noktada (22,5° arayla) alınan kalibrasyon tablosu hatayı 0,17°'ye indiriyor.
+2. **Acil stop beslemeyi doğrudan kesiyor.** NC buton X hattına seri bağlı olduğu için motor akımı basıştan ~1 ms içinde sıfırlanıyor. Röle bırakma süresi (5–12 ms) yalnızca kilitlemeyi etkiliyor.
+3. **Yazılım çökmüşse durma 20 ms'yi aşıyor.** Diyottan sonraki kondansatör (L298N kartındaki 220 µF) motoru bir süre daha besliyor. Harici 470 µF eklenince süre 34–61 ms'ye çıktığı için harici kondansatör devreden çıkarıldı. Önerilen iyileştirme: röle modülüne ikinci bir kontak eklemek (ya da ikinci röle kullanmak) ve motor hattını doğrudan kesmek.
+4. **Kayma hıza bağlı.** 120°/s'de kayma ~0,8°'ye çıkıyor. Platform hızı 60°/s ile sınırlandı.
+
+Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, röle süreleri) varsayımdır ve fiziksel düzenekte ölçülen değerlerle güncellenecek. Parametre tablosu simülasyon sayfasında.
+
+## Donanım
+
+| Parça | Görevi |
+|---|---|
+| STM32F407G-DISC1 | PID konum kontrolü (1 kHz), PA2 potansiyometre, PA1 X hattı izleme, PE9 PWM (ENA), PE10/PE11 yön (IN1/IN2) |
+| Çift milli TT redüktörlü motor (1:48) | Pan ekseni. Üst mil çubuğu (ibreyi), alt mil potansiyometreyi döndürür |
+| 10 kΩ lineer potansiyometre | Açı algılayıcı (3V–GND, orta bacak PA2) |
+| L298N motor sürücü | Motor sürme. PWM %50 ile sınırlı (TT motor 6 V) |
+| 12 V röle modülü (JQC-3F) | Kendini tutan acil durdurma rölesi |
+| 6 bacaklı buton (NC) + kırmızı buton (NO) | Acil stop + reset |
+| 1N5819 Schottky diyot | Motorun geri EMF'sinin röleyi tutmasını engeller |
+| 10 kΩ / 3,3 kΩ bölücü | X hattını (12 V) PA1 için ~3 V'a düşürür |
+| 12 V adaptör, breadboard, jumper kablolar | Güç ve bağlantı |
+| A3 açı ölçeği ([PDF](docs/aci_olcegi_A3.pdf)), puzzle kutusu | Mekanik düzenek ve ölçüm referansı |
+
+Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
+
+<p>
+<img src="docs/foto/kurulum_genel.jpg" width="48%" alt="Kurulumun genel görünümü">
+<img src="docs/foto/motor_potansiyometre.jpg" width="48%" alt="Kapağın altında motor ve potansiyometre">
+</p>
+
+## Depo içeriği
+
+| Yol | İçerik |
+|---|---|
+| `index.html` | Dijital ikiz: 3B düzenek, canlı devre şeması, sanal osiloskop, doğrulama testleri (GitHub Pages ile yayında) |
+| `sim/sim.py` | Aynı modelin Python sürümü: testleri çalıştırır, `sonuc.json` ve ham verileri üretir |
+| `sim/plot.py` | Sonuç grafiği |
+| `sim/veri/*.csv` | Ham deneme verileri: konumlama (60), acil durdurma (30), sınır (100) |
+| `docs/` | Açı ölçeği, sonuç grafiği, bağlantı listesi, kurulum fotoğrafları |
+
+Simülasyonu yeniden çalıştırmak için: `python3 sim/sim.py && python3 sim/plot.py` (numpy, matplotlib).
 
 ## Benzer çalışmalar
 
@@ -35,25 +93,27 @@ Hedef değerler öğrenci projesi için önerilen değerlerdir; aşağıdaki ben
 | Maung, Latt, Nwe, *DC Motor Angular Position Control using PID Controller with Friction Compensation*, IJSRP 8(11), 2018 ([DOI](https://doi.org/10.29322/IJSRP.8.11.2018.p8321)) | 1 | Belirtilmemiş | Basamak yanıtı oturma süresi; enkoder çözünürlüğü | 0,5 s; çıkış milinde tur başına 640 sayım | Enkoderli DC motor ve PID benzer; acil durdurma ve açı sınırı yok |
 | Mann, Clymer, Huang, *Remote Touchscreen Controlled Defense Turret*, UCF Senior Design, 2011-12 ([PDF](https://ece.ucf.edu/seniordesign/fa2011sp2012/g11/4915.pdf)) | 2 (pan-tilt) | Yalnız lazer güvenliği; acil durdurma / uç anahtarı / atışa yasak bölge yok | Hareket aralığı; yeniden konumlanma gecikmesi | Yatay 45°, düşey 85°; ≥ 15 ms | Servo ile açık çevrim; enkoder geri beslemesi ve güvenlik zinciri yok |
 
-**Literatür özeti:** İncelenen üç çalışma da pan-tilt ya da tek eksenli konum kontrolü üzerinde duruyor ve başarıyı açı hatası, oturma süresi ya da hareket aralığı gibi ölçütlerle veriyor. Selverajoor (2017) 45°'lik hedefte %1,5 açı hatası, Maung ve arkadaşları (2018) enkoderli DC motorda 0,5 s oturma süresi bildiriyor; bu değerler bu projedeki ≤ 1,0° açı hatası ve basamak yanıtı hedefleri için makul bir çerçeve sunuyor. Üç çalışmanın hiçbirinde donanımsal acil durdurma, uç anahtarıyla açı sınırlama ya da durma süresi ölçümü yer almıyor; UCF taret projesinde güvenlik yalnızca lazer gücüyle sınırlı. Bu proje, konum kontrolünü yazılımdan bağımsız bir güvenlik zinciriyle birleştirip bu zincirin performansını sayısal olarak ölçerek bu boşluğa katkı sunmayı amaçlıyor.
+**Literatür özeti:** İncelenen üç çalışma da pan-tilt ya da tek eksenli konum kontrolü üzerinde duruyor ve başarıyı açı hatası, oturma süresi ya da hareket aralığı gibi ölçütlerle veriyor. Selverajoor (2017) 45°'lik hedefte %1,5 açı hatası, Maung ve arkadaşları (2018) enkoderli DC motorda 0,5 s oturma süresi bildiriyor; bu değerler bu projedeki ≤ 1,0° açı hatası hedefi için makul bir çerçeve sunuyor. Üç çalışmanın hiçbirinde donanımsal acil durdurma ya da durma süresi ölçümü yer almıyor. Bu proje, konum kontrolünü yazılımdan bağımsız bir güvenlik zinciriyle birleştirip bu zincirin performansını sayısal olarak ölçerek bu boşluğa katkı sunmayı amaçlıyor.
 
-## Malzeme durumu
+## Tasarım değişiklikleri (Aşama 4'ten bu yana)
 
-| Malzeme | Durum |
-|---|---|
-| ESP geliştirme kartı (model: ___) | Elimde |
-| Enkoderli redüktörlü DC motor (12 V, 25GA-370) | Yolda |
-| TB6612FNG motor sürücü | Yolda |
-| Mandallı acil durdurma butonu (NC) + reset butonu | Yolda |
-| SRD-12VDC-SL-C röle (1 yedek) | Yolda |
-| Mikro switch / uç anahtarı (2 yedek) | Yolda |
-| Diyot, sigorta, direnç, klemens, pertinaks | ___ |
-| Mekanik parçalar (MDF, rulman, vida) | ___ |
-| 12 V güç kaynağı | Laboratuvar güç kaynağı kullanılacak |
-| Osiloskop | Bölüm laboratuvarı |
+| Önce | Şimdi | Neden |
+|---|---|---|
+| ESP32 | STM32F407G-DISC1 | Elde vardı; donanımsal zamanlayıcılar ve kesin zamanlı kontrol döngüsü |
+| 25GA-370 enkoderli motor | Çift milli TT motor + 10 kΩ potansiyometre | Enkoderli motor yerelde bulunamadı; potansiyometre mutlak açı veriyor |
+| TB6612FNG | L298N | Yerelde bulunabilirlik |
+| Yazılım + uç anahtarı (iki katmanlı sınır) | Yazılım sınırı + X hattı izleme | Kurulumun sadeleştirilmesi; uç anahtarları yedekte, ileride eklenebilir |
+| R = 300 mm açı ölçeği | R = 150 mm, A3 | Kapak boyutu (34 × 26 cm) |
+| Harici 470 µF kondansatör | Kaldırıldı | Dijital ikizde yazılımsız durma süresini uzattığı görüldü |
 
-## Sıradaki adım
+## Durum ve sıradaki adımlar
 
-1. Malzemeler gelince enkoder okumasını çalıştırmak; tur başına sayımı ve dişli boşluğunu ölçmek.
-2. Acil durdurma zincirini (mandallı buton, kendini tutan röle, reset) breadboard üzerinde kurup ilk durma süresi ölçümlerini yapmak.
-3. Basılı açı ölçeğini hazırlayıp pan ekseni için PID konum kontrolünü denemek.
+- [x] Konu, kapsam ve ölçütler
+- [x] Benzer çalışmalar
+- [x] Tasarım: devre, mekanik düzenek, bağlantı listesi
+- [x] Malzemeler ve çalışma ortamı
+- [x] Dijital ikiz ve simülasyonla doğrulama
+- [ ] Fiziksel düzenek: acil durdurma devresinde röle tutma testi (hata ayıklama sürüyor)
+- [ ] STM32 yazılımı (PID, kalibrasyon, sınır, X hattı izleme)
+- [ ] Fiziksel ölçümler ve dijital ikizle karşılaştırma
+- [ ] Rapor ve sunum

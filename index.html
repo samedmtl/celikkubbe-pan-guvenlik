@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pan Platformu Dijital İkiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laboratuvar föyü gibi, sakin ve kesin; ölçü aleti dili.
+   IDEA: bir deney tezgâhı: düzenek, devre ve osiloskop yan yana duran aletler.
+   PICTURE: döndürülebilir 3B düzenek; altında canlı devre şeması ve iki kanallı osiloskop.
+   COLOUR and TYPE: tezgâh grisi zemin, mürekkep siyahı, acil durdurma kırmızısı; osiloskop CH1 sarı, CH2 camgöbeği. IBM Plex Sans + Plex Mono (okumalar).
+   LAYOUT: üstte düzenek + kontrol paneli, sonra devre, osiloskop, testler, model, arşiv. 600px altında tek sütun. */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#141618);--card:light-dark(#fbfaf7,#1d2023);--ink:light-dark(#17191c,#e9e8e4);--mute:light-dark(#5d6168,#9aa0a6);--line:light-dark(#d4d2cb,#30353a);--red:#d3301f;--ch1:#e7b400;--ch2:#1aa6c8;--on:light-dark(#d3301f,#ff6a55);--off:light-dark(#b9b7b0,#4a4f55);--ok:light-dark(#1d7a46,#4cc98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,52px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:600}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:20px}
+.stage{position:relative;height:clamp(340px,52vw,560px);border-radius:14px;overflow:hidden;background:light-dark(#dcdad3,#0f1113)}
+.stage canvas{display:block;width:100%;height:100%}
+.views{position:absolute;top:10px;left:10px;display:flex;gap:6px}.views button{min-height:36px;font-size:14px;background:rgba(251,250,247,.9);color:#17191c;border-color:transparent}.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.read b{display:block;font:500 22px/1.2 "IBM Plex Mono",monospace;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+label{font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ch2);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.estop{background:var(--red);color:#fff;border:0;min-height:64px;font-size:18px;flex:1}
+.estop[aria-pressed=true]{box-shadow:inset 0 4px 10px rgba(0,0,0,.45);filter:brightness(.8)}
+.reset{background:#2b2f34;color:#fff;border:0;min-height:64px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--off)}.dot.on{background:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.scroll{overflow-x:auto}
+svg text{font:13px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+.w{fill:none;stroke:var(--off);stroke-width:3;stroke-linecap:round;transition:stroke .15s}.w.on{stroke:var(--on)}
+.sig{fill:none;stroke:var(--ch2);stroke-width:2;stroke-dasharray:5 4}
+.blk{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.scope{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px}
+.screen{position:relative;height:320px;background:#0e1316;border-radius:10px;border:6px solid #2a2e33}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.meas{display:flex;flex-direction:column;gap:8px}
+.meas div{background:var(--bg);border-radius:10px;padding:8px 10px}.meas b{display:block;font:500 20px "IBM Plex Mono",monospace}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--red);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);width:0}
+.tl{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tl b{font-weight:600}.tag{font-size:13px;color:var(--mute)}
+a{color:inherit;text-underline-offset:3px}
+.nav{display:flex;gap:16px;flex-wrap:nowrap;font-size:15px;margin-top:14px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.scope{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.screen{height:240px}.tl li{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Pan platformu dijital ikizi</h1>
+<p class="lead">Tek eksenli nişan platformunda potansiyometre geri beslemeli konum kontrolü ve yazılımdan bağımsız acil durdurma. Düzenek, devre, osiloskop ve doğrulama testleri aynı simülasyon modeli üzerinde çalışır.</p>
+<nav class="nav scroll"><a href="#duzenek">Düzenek</a><a href="#devre">Devre</a><a href="#osiloskop">Osiloskop</a><a href="#testler">Testler</a><a href="#model">Model</a><a href="#arsiv">Arşiv</a></nav>
+</div></header>
+
+<section class="band" id="duzenek"><div class="wrap">
+<div class="hero">
+ <div class="stage" id="stage"><div class="views" id="views"><button data-v="g">Genel</button><button data-v="e">Elektronik</button><button data-v="p">Platform</button></div><div class="hint">Sürükleyerek döndür, iki parmakla yakınlaştır · kartlara yaklaşıp pinleri inceleyebilirsin</div></div>
+ <div class="panel">
+  <div class="read">
+   <div><span>Açı (ölçek)</span><b id="rAng">0,0°</b></div>
+   <div><span>Hedef</span><b id="rTgt">0,0°</b></div>
+   <div><span>Motor akımı</span><b id="rCur">0 mA</b></div>
+   <div><span>X hattı</span><b id="rX">12,0 V</b></div>
+  </div>
+  <div class="row"><span class="chip"><i class="dot on" id="dRelay"></i>Röle</span><span class="chip"><i class="dot on" id="dMot"></i>Motor beslemesi</span><span class="chip"><i class="dot" id="dLim"></i>Yazılım sınırı</span></div>
+  <div><label for="tgt">Hedef açı: <span class="mono" id="tgtV">0°</span></label><input id="tgt" type="range" min="-120" max="120" step="1" value="0"></div>
+  <div class="row" id="presets"></div>
+  <div class="row"><button class="estop" id="bStop" aria-pressed="false">ACİL STOP</button><button class="reset" id="bReset">RESET</button></div>
+  <div class="row"><label class="chip"><input type="checkbox" id="cCal" checked> 9 noktalı kalibrasyon</label><label class="chip"><input type="checkbox" id="cSw" checked> Yazılım çalışıyor</label></div>
+  <p class="tag" id="msg" style="margin:0">Sistem hazır. Hedef açıyı seç.</p>
+ </div>
+</div>
+</div></section>
+
+<section class="band" id="devre" style="padding-top:0"><div class="wrap">
+<h2>Devre şeması</h2><p class="lead">Enerjili hatlar kırmızı yanar. Röle COM–NO kontağı reset butonuna paralel: reset'e basılınca röle çeker ve kendini tutar, acil stop hattı keser.</p>
+<div class="card scroll" style="margin-top:12px"><svg id="sch" viewBox="0 0 940 430" style="min-width:760px;width:100%;height:auto" role="img" aria-label="Acil durdurma ve sürücü devre şeması">
+ <rect class="blk" x="16" y="30" width="96" height="60" rx="6"/><text x="64" y="56" text-anchor="middle">12 V</text><text x="64" y="74" text-anchor="middle">adaptör</text>
+ <path class="w" id="w12" d="M112 50 H170"/>
+ <g id="eStopSym"><circle cx="176" cy="50" r="5" fill="var(--ink)"/><circle cx="226" cy="50" r="5" fill="var(--ink)"/><line id="esL" x1="176" y1="50" x2="226" y2="50" stroke="var(--ink)" stroke-width="3"/><rect x="186" y="16" width="30" height="10" rx="5" fill="var(--red)"/><line x1="201" y1="26" x2="201" y2="46" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/></g>
+ <text x="201" y="80" text-anchor="middle">Acil stop (NC)</text>
+ <path class="w" id="wA" d="M231 50 H290 M290 50 V130 M290 50 H330 M290 130 H330"/>
+ <circle cx="335" cy="50" r="5" fill="var(--ink)"/><circle cx="395" cy="50" r="5" fill="var(--ink)"/><line id="rsL" x1="335" y1="38" x2="395" y2="38" stroke="var(--ink)" stroke-width="3"/><line x1="365" y1="38" x2="365" y2="22" stroke="var(--ink)" stroke-width="2"/><text x="365" y="16" text-anchor="middle">Reset (NO)</text>
+ <circle cx="335" cy="130" r="5" fill="var(--ink)"/><circle cx="395" cy="130" r="5" fill="var(--ink)"/><line id="rcL" x1="335" y1="130" x2="390" y2="112" stroke="var(--ink)" stroke-width="3"/><text x="365" y="158" text-anchor="middle">Röle COM–NO</text>
+ <path class="w" id="wX" d="M400 50 H440 M400 130 H440 M440 50 V250 M440 50 H520 M440 250 H470"/>
+ <text x="452" y="44">X</text>
+ <rect class="blk" x="470" y="230" width="64" height="40" rx="4"/><text x="502" y="255" text-anchor="middle">bobin</text>
+ <path class="w" id="wXd" d="M440 50 H520"/>
+ <polygon points="520,38 520,62 544,50" fill="var(--ink)"/><line x1="546" y1="36" x2="546" y2="64" stroke="var(--ink)" stroke-width="3"/><text x="533" y="84" text-anchor="middle">1N5819</text>
+ <path class="w" id="wVM" d="M548 50 H640 M600 50 V110"/>
+ <line x1="586" y1="112" x2="614" y2="112" stroke="var(--ink)" stroke-width="3"/><line x1="586" y1="120" x2="614" y2="120" stroke="var(--ink)" stroke-width="3"/><text x="622" y="122">220 µF</text>
+ <rect class="blk" x="640" y="24" width="140" height="120" rx="6"/><text x="710" y="78" text-anchor="middle" style="font-weight:600">L298N</text><text x="710" y="98" text-anchor="middle">sürücü</text>
+ <path class="w" id="wM" d="M780 60 H850 M780 110 H850 M850 60 V70 M850 110 V100"/>
+ <circle cx="850" cy="85" r="18" class="blk"/><text x="850" y="90" text-anchor="middle" style="font-weight:600">M</text><text x="880" y="90">TT motor</text>
+ <path class="w" id="wDiv" d="M440 180 H380 M380 180 V196 M380 246 V262 M380 312 V330"/>
+ <rect class="blk" x="370" y="196" width="20" height="50"/><text x="362" y="226" text-anchor="end">10 k</text>
+ <rect class="blk" x="370" y="262" width="20" height="50"/><text x="362" y="292" text-anchor="end">3,3 k</text>
+ <path class="sig" d="M380 254 H560 V320"/><text x="470" y="248">PA1 (≈3 V)</text>
+ <rect class="blk" x="560" y="320" width="200" height="76" rx="6"/><text x="660" y="352" text-anchor="middle" style="font-weight:600">STM32F407</text><text x="660" y="372" text-anchor="middle">PID · 1 kHz</text>
+ <path class="sig" d="M690 320 V144 M720 320 V144 M750 320 V144"/><text x="696" y="200">ENA</text><text x="726" y="230">IN1</text><text x="756" y="260">IN2</text>
+ <rect class="blk" x="830" y="190" width="40" height="70" rx="4"/><text x="850" y="230" text-anchor="middle">pot</text><line x1="850" y1="103" x2="850" y2="190" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 4"/>
+ <path class="sig" d="M850 260 V358 H760"/><text x="800" y="352">PA2</text>
+ <path d="M380 330 V412 H16 M502 270 V412 M600 120 V412 M850 412 H500" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="24" y="406">GND</text>
+</svg></div>
+</div></section>
+
+<section class="band" id="osiloskop" style="padding-top:0"><div class="wrap">
+<h2>Osiloskop</h2><p class="lead">CH1 acil stop çıkışı (A hattı), CH2 motor uç gerilimi. Tek çekim modunda acil stop'a basıldığında tetiklenir ve basıştan motor akımının kesilmesine kadar geçen süreyi ölçer.</p>
+<div class="scope" style="margin-top:12px">
+ <div class="screen"><canvas id="scope"></canvas></div>
+ <div class="meas">
+  <div><span class="tag">Mod</span><b id="sMode">Tek çekim · 10 ms/div</b></div>
+  <div><span class="tag">Kesilme süresi Δt</span><b id="sDt">—</b></div>
+  <div><span class="tag">Kesilmeden sonra kayma</span><b id="sDr">—</b></div>
+  <div class="row"><button id="bMode">Kayan mod</button><button id="bArm">Yeniden kur</button></div>
+  <span class="tag"><span style="color:var(--ch1)">■</span> CH1 5 V/div &nbsp; <span style="color:var(--ch2)">■</span> CH2 2 V/div</span>
+ </div>
+</div>
+<div class="card" style="margin-top:14px"><table class="stack"><thead><tr><th>#</th><th>Hız</th><th>Δt</th><th>Kayma</th><th>Yazılım</th></tr></thead><tbody id="log"><tr><td colspan="5" class="tag">Acil stop kayıtları burada listelenir.</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band" id="testler" style="padding-top:0"><div class="wrap">
+<h2>Doğrulama testleri</h2><p class="lead">README'deki başarı ölçütleri, aynı modelle otomatik test edilir: 20 hedef × 3 tekrar konumlama, 30 acil durdurma (yazılım çalışırken ve çökmüşken), 100 sınır komutu.</p>
+<div class="row" style="margin-top:12px"><button class="pri" id="bRun">Testleri çalıştır</button><span class="tag" id="runInfo" style="align-self:center"></span></div>
+<div class="bar" style="margin-top:10px"><i id="prog"></i></div>
+<div class="card" style="margin-top:14px"><table class="stack"><thead><tr><th>Ölçüt</th><th>Hedef</th><th>Sonuç</th><th>Durum</th></tr></thead><tbody id="res"><tr><td colspan="4" class="tag">Testler henüz çalıştırılmadı.</td></tr></tbody></table></div>
+<div class="grid2" style="margin-top:14px">
+ <div class="card"><b>Konum hatası, 20 hedef × 3 tekrar</b><div class="fig"><svg id="fErr"></svg></div></div>
+ <div class="card"><b>Acil durdurma kesilme süresi, 30 deneme</b><div class="fig"><svg id="fStop"></svg></div></div>
+</div>
+</div></section>
+
+<section class="band" id="model" style="padding-top:0"><div class="wrap">
+<h2>Model parametreleri</h2><p class="lead">Simülasyonun dayandığı değerler. Gerçek düzenekte ölçülen değerlerle güncellenecek.</p>
+<div class="card scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Parametre</th><th>Değer</th><th>Dayanak</th></tr></thead><tbody id="par"></tbody></table></div>
+</div></section>
+
+<section class="band" id="arsiv" style="padding-top:0"><div class="wrap">
+<h2>Proje arşivi</h2><p class="lead">Bitirme 26-27 Güz haftalık aşamaları. Kaynak dosyalar: <a href="https://github.com/samedmtl/celikkubbe-pan-guvenlik">github.com/samedmtl/celikkubbe-pan-guvenlik</a></p>
+<ul class="tl" style="margin-top:12px" id="arch"></ul>
+<p class="tag" style="margin-top:18px">Nurullah Samed Mutlu · 223204004 · Kırıkkale Üniversitesi EEM · Danışman: Arş. Gör. Dr. Meral Kılıçarslan Ouach</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=1)=>v.toFixed(d).replace('.',',');
+/* ---------- model ---------- */
+const P={R:7.5,Ke:0.0055,N:48,eta:0.6,J:3.5e-4,Tc:0.04,Ts:0.05,b:2e-3,Vadp:12,Vdrop:2,Vdio:0.3,umax:0.5,C:220e-6,Iq:0.036,noise:0.25,inl1:4,inl3:1,lim:90,vmax:60,acc:150,tPull:0.010};
+const DT=1e-4,TC=1e-3,D2R=Math.PI/180,R2D=180/Math.PI;
+function rngF(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=rngF(7);const gauss=()=>{let u=1-rnd(),v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const uni=(a,b)=>a+(b-a)*rnd();const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const inl=th=>{const x=(th+135)/270;return P.inl1*Math.sin(Math.PI*x)+P.inl3*Math.sin(3*Math.PI*x)};
+const CALX=[-90,-67.5,-45,-22.5,0,22.5,45,67.5,90];
+function makeCal(){const t=CALX.map(c=>c+uni(-.25,.25));return{m:t.map(v=>v+inl(v)),t}}
+function interp(x,xs,ys){if(x<=xs[0])return ys[0]+(x-xs[0])*(ys[1]-ys[0])/(xs[1]-xs[0]);const n=xs.length-1;if(x>=xs[n])return ys[n]+(x-xs[n])*(ys[n]-ys[n-1])/(xs[n]-xs[n-1]);for(let i=0;i<n;i++)if(x<xs[i+1])return ys[i]+(x-xs[i])*(ys[i+1]-ys[i])/(xs[i+1]-xs[i])}
+function Sys(th0,cal,vmax){const s={th:th0*D2R,w:0,VM:P.Vadp-P.Vdio,X:P.Vadp,A:true,relay:true,en:true,u:0,I:0,cal,vmax:vmax||P.vmax,i:0,sw:true,hold:false,target:th0,limHit:false,pull:0,rel:0,tRel:.008,reset:false,estop:false};
+ s.filt=s.th*R2D+inl(s.th*R2D);s.prev=read(s);s.ref=read(s);return s}
+function read(s){return s.cal?interp(s.filt,s.cal.m,s.cal.t):s.filt}
+function ctrl(s){s.filt+=0.15*(s.th*R2D+inl(s.th*R2D)+gauss()*P.noise-s.filt);
+ if(!s.sw)return;const m0=read(s);
+ if(s.X<6){s.en=false;s.u=0;s.I=0;s.hold=true;return}
+ if(s.hold){s.hold=false;s.en=true;s.ref=m0;s.target=m0;s.onRestore&&s.onRestore(m0)}
+ const tgt=cl(s.target,-(P.lim-1),P.lim-1);s.limHit=Math.abs(s.target)>P.lim-1;
+ const rem=tgt-s.ref,v=Math.min(s.vmax,Math.sqrt(2*P.acc*Math.abs(rem))),st=v*TC;s.ref+=cl(rem,-st,st);
+ const m=m0,e=s.ref-m,d=(m-s.prev)/TC;s.prev=m;
+ if(Math.abs(tgt-m)<0.25&&Math.abs(s.ref-tgt)<1e-6){s.u=0;s.I=0;return}
+ s.I=Math.abs(e)<2?cl(s.I+e*TC,-5,5):0;
+ let u=0.06*e+0.4*s.I-0.0012*d;if(Math.abs(e)>0.2)u+=Math.sign(e)*0.12;if(Math.abs(m)>P.lim+0.5)u=-Math.sign(m)*0.15;
+ s.u=cl(u,-P.umax,P.umax)}
+function phys(s){
+ /* röle ve hatlar */
+ s.A=!s.estop;const coil=s.A&&(s.reset||s.relay);
+ if(coil&&!s.relay){s.pull+=DT;if(s.pull>=P.tPull){s.relay=true;s.pull=0}}else s.pull=0;
+ if(!coil&&s.relay){s.rel+=DT;if(s.rel>=s.tRel){s.relay=false;s.rel=0}}else s.rel=0;
+ s.X=(s.A&&(s.relay||s.reset))?P.Vadp:0;
+ if(s.X>0){s.VM=P.Vadp-P.Vdio}else{const load=s.en?P.Iq+Math.abs(s.i)*Math.abs(s.u):P.Iq;s.VM=Math.max(s.VM-load/P.C*DT,0);if(s.VM<4.5)s.en=false}
+ if(s.X>0&&s.VM>4.5&&!s.sw&&!s.en)s.en=true;
+ const Vd=Math.max(s.VM-P.Vdrop,0);const i=s.en?(s.u*Vd-P.Ke*P.N*s.w)/P.R:0;const Tm=P.eta*P.N*P.Ke*i;
+ if(Math.abs(s.w)<1e-3&&Math.abs(Tm)<P.Ts)s.w=0;else{const sg=Math.abs(s.w)>1e-3?Math.sign(s.w):Math.sign(Tm);const Tf=P.Tc*sg+P.b*s.w;let w2=s.w+(Tm-Tf)/P.J*DT;if(s.w!==0&&Math.sign(w2)!==Math.sign(s.w)&&Math.abs(Tm)<P.Ts)w2=0;s.w=w2}
+ s.th+=s.w*DT;s.i=i;s.Vmot=s.en?s.u*Vd:P.Ke*P.N*s.w}
+function run(s,T,ev){const n=Math.round(TC/DT);let k=0,t=0;while(t<T){ev&&ev(s,t);if(k%n===0)ctrl(s);phys(s);t+=DT;k++}return s}
+/* ---------- canlı sistem ---------- */
+let CAL=makeCal();const L=Sys(0,CAL);L.onRestore=m=>{$('tgt').value=Math.round(m);msg('Güç geri geldi. Sistem yeni komut bekliyor, kendiliğinden hareket etmez.')};
+const msg=t=>$('msg').textContent=t;
+const BUF=12000;const b1=new Float32Array(BUF),b2=new Float32Array(BUF),bi=new Float32Array(BUF);let bp=0,simT=0;
+let scopeMode='single',armed=true,trig=null,frozen=null,stopEv=null,logN=0;
+function push(){b1[bp]=L.A?P.Vadp:0;b2[bp]=L.Vmot;bi[bp]=L.i;bp=(bp+1)%BUF}
+function step(sec){const n=Math.min(Math.round(sec/DT),600);for(let k=0;k<n;k++){if(Math.round(simT/DT)%10===0)ctrl(L);phys(L);push();simT+=DT;watch()}}
+function watch(){if(!stopEv)return;const e=stopEv;
+ if(e.cut==null&&Math.abs(L.i)<0.01&&(simT-e.t0)>1e-4){e.cut=simT-e.t0;e.thc=L.th*R2D}
+ if(e.cut!=null&&L.w===0&&e.done==null){e.done=true;e.drift=L.th*R2D-e.thc;addLog(e);if(trig==null)return}
+ if(trig!=null&&simT-trig>=0.080&&!frozen){frozen=grab(0.1,0.02);}}
+function grab(win,pre){const n=Math.round(win/DT),back=Math.round((simT-trig+pre)/DT);const o={c1:[],c2:[]};for(let k=0;k<n;k++){const j=(bp-back+k+BUF*4)%BUF;o.c1.push(b1[j]);o.c2.push(b2[j])}return o}
+function addLog(e){logN++;$('sDt').textContent=fmt(e.cut*1000)+' ms';$('sDr').textContent=fmt(Math.abs(e.drift),2)+'°';
+ const tb=$('log');if(logN===1)tb.innerHTML='';const tr=document.createElement('tr');
+ [String(logN),fmt(e.v,0)+' °/s',fmt(e.cut*1000)+' ms',fmt(Math.abs(e.drift),2)+'°',e.sw?'çalışıyor':'çökmüş'].forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(i>0&&i<4)td.className='n';tr.appendChild(td)});tb.prepend(tr)}
+/* kontroller */
+const presets=[-90,-45,0,45,90];$('presets').innerHTML=presets.map(p=>`<button data-p="${p}">${p}°</button>`).join('');
+$('presets').addEventListener('click',e=>{const p=e.target.dataset.p;if(p==null)return;$('tgt').value=p;setT()});
+function setT(){const v=+$('tgt').value;$('tgtV').textContent=v+'°';L.target=v;msg(Math.abs(v)>89?'Hedef yazılım sınırının dışında: platform 89°\'da tutulur.':'Hedefe gidiliyor.')}
+$('tgt').addEventListener('input',setT);
+$('bStop').addEventListener('click',()=>{L.estop=!L.estop;$('bStop').setAttribute('aria-pressed',L.estop);
+ if(L.estop){L.tRel=uni(.005,.012);stopEv={t0:simT,v:Math.abs(L.w*R2D),sw:L.sw};if(scopeMode==='single'&&armed){trig=simT;armed=false;frozen=null}msg('Acil stop basılı ve kilitli. Motor beslemesi röleyle kesildi.')}
+ else msg('Acil stop bırakıldı. Güç, reset\'e basılana kadar kapalı kalır.')});
+$('bReset').addEventListener('pointerdown',()=>{L.reset=true});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('bReset').addEventListener(t,()=>{L.reset=false}));
+$('bReset').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){L.reset=true;setTimeout(()=>L.reset=false,150)}});
+$('cCal').addEventListener('change',e=>{L.cal=e.target.checked?CAL:null;L.prev=read(L)});
+$('cSw').addEventListener('change',e=>{L.sw=e.target.checked;msg(L.sw?'Yazılım yeniden çalışıyor.':'Yazılım donduruldu: son PWM komutu sabit kaldı. Acil stop yine de çalışır.')});
+$('bMode').addEventListener('click',()=>{scopeMode=scopeMode==='single'?'roll':'single';$('bMode').textContent=scopeMode==='single'?'Kayan mod':'Tek çekim';$('sMode').textContent=scopeMode==='single'?'Tek çekim · 10 ms/div':'Kayan · 100 ms/div';armed=true;trig=null;frozen=null});
+$('bArm').addEventListener('click',()=>{armed=true;trig=null;frozen=null});
+/* ---------- osiloskop ---------- */
+const sc=$('scope');
+function drawScope(){const r=sc.getBoundingClientRect(),dpr=devicePixelRatio||1,W=r.width,H=r.height;if(!W)return;if(sc.width!==Math.round(W*dpr)){sc.width=Math.round(W*dpr);sc.height=Math.round(H*dpr)}
+ const g=sc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.strokeStyle='rgba(160,190,200,.18)';g.lineWidth=1;
+ for(let i=0;i<=10;i++){g.beginPath();g.moveTo(i*W/10,0);g.lineTo(i*W/10,H);g.stroke()}for(let j=0;j<=8;j++){g.beginPath();g.moveTo(0,j*H/8);g.lineTo(W,j*H/8);g.stroke()}
+ let c1,c2;if(scopeMode==='single'){if(!frozen){g.fillStyle='rgba(220,230,235,.7)';g.font='14px IBM Plex Sans';g.fillText(armed?'Tetik bekleniyor: acil stop\'a bas':'Kaydediliyor…',14,24);return}c1=frozen.c1;c2=frozen.c2}
+ else{const n=10000,o1=[],o2=[];for(let k=0;k<n;k+=10){const j=(bp-n+k+BUF*4)%BUF;o1.push(b1[j]);o2.push(b2[j])}c1=o1;c2=o2}
+ const y1=v=>H-(H/8)*(1+v/5),y2=v=>H/2-(H/8)*(v/2);
+ [[c1,y1,'#e7b400'],[c2,y2,'#1aa6c8']].forEach(([d,f,col])=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();d.forEach((v,k)=>{const x=k/(d.length-1)*W;k?g.lineTo(x,f(v)):g.moveTo(x,f(v))});g.stroke()});
+ if(scopeMode==='single'&&stopEv&&stopEv.cut!=null){const x0=0.2*W,x1=x0+stopEv.cut/0.1*W;g.strokeStyle='rgba(255,255,255,.75)';g.setLineDash([4,4]);[x0,x1].forEach(x=>{g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()});g.setLineDash([]);g.fillStyle='#fff';g.font='13px IBM Plex Mono';g.fillText('Δt '+fmt(stopEv.cut*1000)+' ms',Math.min(x1+6,W-90),18)}}
+/* ---------- 3B düzenek ---------- */
+let renderer,scene,cam,ctl,pointerG,relayLed,stopCap,motLed;const stage=$('stage');
+function scaleTex(){const c=document.createElement('canvas');c.width=1360;c.height=1040;const g=c.getContext('2d');g.fillStyle='#fbfaf6';g.fillRect(0,0,1360,1040);
+ const cx=680,cy=920,R=600;g.strokeStyle='#111';g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
+ for(let a=-100;a<=100;a++){const L=a%10===0?48:a%5===0?32:20,t=a*D2R;g.lineWidth=a%10===0?3:1.6;g.beginPath();g.moveTo(cx+R*Math.sin(t),cy-R*Math.cos(t));g.lineTo(cx+(R-L)*Math.sin(t),cy-(R-L)*Math.cos(t));g.stroke();
+  if(a%10===0){g.font='500 30px IBM Plex Sans, sans-serif';g.save();g.translate(cx+(R-80)*Math.sin(t),cy-(R-80)*Math.cos(t));g.rotate(t);g.fillText(String(a),0,0);g.restore()}}
+ g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,-Math.PI/2-100*D2R,-Math.PI/2+100*D2R);g.stroke();
+ g.strokeStyle='#1a6fd0';g.lineWidth=5;[90,-90].forEach(a=>{const t=a*D2R;g.beginPath();g.moveTo(cx+(R+8)*Math.sin(t),cy-(R+8)*Math.cos(t));g.lineTo(cx+(R+50)*Math.sin(t),cy-(R+50)*Math.cos(t));g.stroke()});
+ const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;tx.encoding=THREE.sRGBEncoding;return tx}
+function box(w,h,d,col,x,y,z,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col,roughness:o.r??.6,metalness:o.m??0}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+function cyl(r,h,col,x,y,z,o={}){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,o.r2??r,h,o.seg??28),new THREE.MeshStandardMaterial({color:col,roughness:o.r??.5,metalness:o.m??0,emissive:o.e??0}));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
+function tex(wcm,dcm,s,bg,fn){const c=document.createElement('canvas');c.width=Math.round(wcm*s);c.height=Math.round(dcm*s);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle='#fff';g.strokeStyle='#fff';g.textBaseline='middle';fn(g,s);const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t}
+function pcb(cx,cz,w,d,col,y,t){box(w,.16,d,col,cx,y+.08,cz,{r:.7});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,roughness:.7}));p.rotation.x=-Math.PI/2;p.position.set(cx,y+.165,cz);p.receiveShadow=true;scene.add(p);return(lx,lz)=>V(cx-w/2+lx,y+.16,cz-d/2+lz)}
+const pinList=[];function header(pts){pts.forEach(p=>{pinList.push(p);box(.254,.25,.254,0x151515,p.x,p.y+.125,p.z)})}
+function flushPins(){const g=new THREE.BoxGeometry(.064,.6,.064),m=new THREE.MeshStandardMaterial({color:0xd8b45a,metalness:.9,roughness:.3});const im=new THREE.InstancedMesh(g,m,pinList.length);const o=new THREE.Object3D();pinList.forEach((p,i)=>{o.position.set(p.x,p.y+.3,p.z);o.updateMatrix();im.setMatrixAt(i,o.matrix)});scene.add(im)}
+function terminal(pts,dir){/* vidalı klemens: pts = vida noktaları, dir = kablo giriş yönü */pts.forEach(p=>{box(.5,.75,.5,0x1f63d1,p.x,p.y+.375,p.z,{r:.5});cyl(.15,.06,0xc9ccd0,p.x,p.y+.78,p.z,{m:.8,r:.3});const h=box(.06,.04,.24,0x555555,p.x,p.y+.82,p.z);h.rotation.y=.6});return pts.map(p=>({p:p.clone().add(V(dir.x*.26,.3,dir.z*.26)),dir}))}
+function jumper(a,b,col,via){const pts=[];const end=(e,first)=>{if(e.dup){const h=box(.26,1,.26,0x111111,e.p.x,e.p.y+.5,e.p.z,{r:.4});const s=e.p.clone().add(V(0,1,0));return[s,s.clone().add(V(0,.7,0))]}const s=e.p.clone();return[s,s.clone().add(e.dir.clone().multiplyScalar(.7))]};
+ const A=end(a),B=end(b);pts.push(...A);if(via)via.forEach(v=>pts.push(V(...v)));else{const m=A[1].clone().add(B[1]).multiplyScalar(.5);m.y+=Math.min(3.2,.4+A[1].distanceTo(B[1])*.16);pts.push(m)}pts.push(B[1],B[0]);
+ const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');const m=new THREE.Mesh(new THREE.TubeGeometry(c,80,.075,8),new THREE.MeshStandardMaterial({color:col,roughness:.45}));m.castShadow=true;scene.add(m)}
+function part(p1,p2,col,len,rad,bands){/* eksenel eleman: direnç/diyot */const top=.9+.45,a=V(p1.x,top,p1.z),b=V(p2.x,top,p2.z);
+ const lead=new THREE.CatmullRomCurve3([p1.clone(),V(p1.x,top-.15,p1.z),a,b,V(p2.x,top-.15,p2.z),p2.clone()],false,'chordal',.1);scene.add(new THREE.Mesh(new THREE.TubeGeometry(lead,40,.025,6),new THREE.MeshStandardMaterial({color:0xbfc3c7,metalness:.8,roughness:.3})));
+ const mid=a.clone().add(b).multiplyScalar(.5),dir=b.clone().sub(a).normalize(),q=new THREE.Quaternion().setFromUnitVectors(UP,dir);
+ const bd=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,20),new THREE.MeshStandardMaterial({color:col,roughness:.6}));bd.position.copy(mid);bd.quaternion.copy(q);bd.castShadow=true;scene.add(bd);
+ bands.forEach(([t,c])=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.04,rad*1.04,len*.1,20),new THREE.MeshStandardMaterial({color:c}));r.position.copy(mid).add(dir.clone().multiplyScalar(t*len));r.quaternion.copy(q);scene.add(r)})}
+function init3D(){if(!window.THREE){stage.insertAdjacentHTML('beforeend','<p style="padding:20px">3B görünüm yüklenemedi.</p>');return}
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;stage.prepend(renderer.domElement);
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,.3,500);cam.position.set(20,52,62);
+ ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.target.set(11,1,4);ctl.enableDamping=true;ctl.maxPolarAngle=1.45;ctl.minDistance=8;ctl.maxDistance=140;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6f6a60,.5));const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-20,60,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60});scene.add(sun);
+ const tb=new THREE.Mesh(new THREE.PlaneGeometry(220,170),new THREE.MeshStandardMaterial({color:0xa9a398,roughness:.95}));tb.rotation.x=-Math.PI/2;tb.position.x=10;tb.receiveShadow=true;scene.add(tb);
+ /* puzzle kutusu (ön yüzü açık) */
+ const pz=0x2c3b80;box(34,.3,26,pz,0,4.5,0);box(34,4.5,.3,pz,0,2.25,-12.85);box(.3,4.5,26,pz,-16.85,2.25,0);box(.3,4.5,26,pz,16.85,2.25,0);box(34,.3,26,pz,0,.15,0);
+ const pap=new THREE.Mesh(new THREE.PlaneGeometry(34,26),new THREE.MeshStandardMaterial({map:scaleTex(),roughness:.85}));pap.rotation.x=-Math.PI/2;pap.position.y=4.66;pap.receiveShadow=true;scene.add(pap);
+ /* TT motor kapağın altında, pot altta */
+ box(6.5,2.2,2.2,0xf2c21b,-2.2,3.2,10);cyl(1,2.4,0xc9ccd0,-6.3,3.2,10,{m:.7}).rotation.z=Math.PI/2;cyl(.35,1.6,0xffffff,0,5.3,10);box(.2,.5,.6,0xc9a24a,-7.6,3.6,10,{m:.8});box(.2,.5,.6,0xc9a24a,-7.6,2.8,10,{m:.8});
+ cyl(1.2,.9,0x9aa0a6,0,1.1,10,{m:.6});cyl(.3,1.4,0xbfc3c7,0,1.9,10,{m:.7});box(1.4,.25,.5,0x6b3b1d,0,.9,11.3);[-.5,0,.5].forEach(d=>box(.1,.6,.06,0xc0c0c0,d,.7,11.6,{m:.8}));
+ pointerG=new THREE.Group();pointerG.position.set(0,5.95,10);scene.add(pointerG);
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(.7,.22,16.5),new THREE.MeshStandardMaterial({color:0xb8bcc2,metalness:.75,roughness:.3}));bar.position.z=-8;bar.castShadow=true;pointerG.add(bar);
+ const tip=new THREE.Mesh(new THREE.BoxGeometry(.12,.9,.12),new THREE.MeshStandardMaterial({color:0xd3301f}));tip.position.set(0,-.4,-16.1);pointerG.add(tip);pointerG.add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,.6,24),new THREE.MeshStandardMaterial({color:0x222222})));
+ /* reset butonu kapakta */
+ cyl(.9,.5,0x111111,12,4.9,9.5);cyl(.65,.5,0xd3301f,12,5.3,9.5);
+ /* breadboard */
+ const BX=30,BZ=6,col=c=>BX-8.25+.75+c*.254,ROW={a:7.55,b:7.30,c:7.04,d:6.79,e:6.53,'+':8.12,'-':8.42},bb=(c,r)=>({p:V(col(c),.9,ROW[r]),dir:UP,dup:true});
+ const bbt=tex(16.5,5.5,100,'#f3f2ee',(g,s)=>{const X=x=>(x-(BX-8.25))*s,Z=z=>(z-(BZ-2.75))*s;g.fillStyle='#3a3a3a';
+  for(let c=0;c<60;c++){for(const r of ['a','b','c','d','e'])g.fillRect(X(col(c))-4,Z(ROW[r])-4,8,8);for(const z of [4.45,4.70,4.96,5.21,5.47])g.fillRect(X(col(c))-4,Z(z)-4,8,8);if(c%6!==5)for(const r of ['+','-'])g.fillRect(X(col(c))-4,Z(ROW[r])-4,8,8),g.fillRect(X(col(c))-4,Z(r==='+'?3.88:3.58)-4,8,8)}
+  g.fillStyle='#d6d4cd';g.fillRect(0,Z(5.98)-14,16.5*s,28);g.lineWidth=4;g.strokeStyle='#d3301f';g.beginPath();g.moveTo(40,Z(7.95));g.lineTo(16.1*s,Z(7.95));g.stroke();g.strokeStyle='#1a6fd0';g.beginPath();g.moveTo(40,Z(8.62));g.lineTo(16.1*s,Z(8.62));g.stroke();
+  g.fillStyle='#777';g.font='18px IBM Plex Sans';[0,10,20,30,40,50].forEach(c=>g.fillText(String(c+1),X(col(c))-6,Z(6.22)));['a','b','c','d','e'].forEach(r=>g.fillText(r,8,Z(ROW[r])));g.fillStyle='#d3301f';g.fillText('+',8,Z(8.12));g.fillStyle='#1a6fd0';g.fillText('−',8,Z(8.42))});
+ box(16.5,.9,5.5,0xf3f2ee,BX,.45,BZ);{const p=new THREE.Mesh(new THREE.PlaneGeometry(16.5,5.5),new THREE.MeshStandardMaterial({map:bbt,roughness:.8}));p.rotation.x=-Math.PI/2;p.position.set(BX,.905,BZ);p.receiveShadow=true;scene.add(p)}
+ /* breadboard üstü: acil stop (6 bacak, sütun 6-8), diyot, bölücü */
+ box(.9,.55,.9,0x161616,col(7),1.18,ROW.c);stopCap=box(.5,.5,.5,0x1b4fd6,col(7),1.4,ROW.c);
+ part(V(col(20),.9,ROW.e),V(col(26),.9,ROW.e),0x1a1a1a,.55,.12,[[.38,0xc0c0c0]]);
+ part(V(col(20),.9,ROW.a),V(col(14),.9,ROW.a),0xd8c39a,.62,.11,[[-.3,0x7a3b10],[-.12,0x111111],[.06,0xe57b1e],[.34,0xc9a24a]]);
+ part(V(col(14),.9,ROW.c),V(col(12),.9,ROW['-']),0xd8c39a,.62,.11,[[-.3,0xe57b1e],[-.12,0xe57b1e],[.06,0xd3301f],[.34,0xc9a24a]]);
+ /* DC jak */
+ box(1.4,1.1,1.8,0x111111,BX-9.6,.55,ROW['+']);const jk=terminal([V(BX-9.4,0,ROW['+']-.25)],V(1,0,0));
+ const adp=new THREE.CatmullRomCurve3([V(BX-10.3,.6,ROW['+']),V(BX-11.2,.3,4),V(BX-11.5,.1,-6),V(BX+4,.1,-14),V(BX+30,.1,-18)]);scene.add(new THREE.Mesh(new THREE.TubeGeometry(adp,40,.18,8),new THREE.MeshStandardMaterial({color:0x111111,roughness:.5})));
+ /* röle modülü */
+ const RX=23.6,RZ=-.6,rt=tex(5,2.6,100,'#1d5fd0',(g,s)=>{g.font='600 22px IBM Plex Sans';g.fillText('1 RÖLE MODÜLÜ 12V',150,240);g.font='20px IBM Plex Sans';g.fillText('NO',105,45);g.fillText('COM',105,130);g.fillText('NC',105,215);g.fillText('VCC',395,80);g.fillText('GND',395,130);g.fillText('IN',395,180)});
+ const rl=pcb(RX,RZ,5,2.6,0x1d5fd0,.4,rt);box(1.9,1.6,1.5,0x2a6fe0,RX-.2,.56+.8,RZ,{r:.4});{const t=tex(1.9,1.5,100,'#2a6fe0',(g)=>{g.font='600 20px IBM Plex Sans';g.fillText('JQC-3F',20,40);g.font='17px IBM Plex Sans';g.fillText('12VDC-SL-C',20,80);g.fillText('10A 250VAC',20,115)});const p=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.5),new THREE.MeshStandardMaterial({map:t}));p.rotation.x=-Math.PI/2;p.position.set(RX-.2,2.17,RZ);scene.add(p)}
+ const rT=terminal([rl(.45,.45),rl(.45,1.3),rl(.45,2.15)],V(-1,0,0));/* NO, COM, NC */
+ const rH=[rl(4.75,.8),rl(4.75,1.3),rl(4.75,1.8)];header(rH);relayLed=cyl(.12,.2,0x330000,RX+1.4,.66,RZ-.7,{e:0});cyl(.12,.2,0x003300,RX+1.4,.66,RZ+.7,{e:0x0a8a2a});
+ /* L298N */
+ const LX=36.6,LZ=-2.8,lt=tex(4.4,4.4,100,'#c8261c',(g,s)=>{g.font='600 24px IBM Plex Sans';g.fillText('L298N',150,250);g.font='17px IBM Plex Sans';g.fillText('OUT1',48,115);g.fillText('OUT2',48,205);g.fillText('OUT3',340,115);g.fillText('OUT4',340,205);g.fillText('+12V',60,330);g.fillText('GND',130,330);g.fillText('+5V',200,330);
+  ['ENA','IN1','IN2','IN3','IN4','ENB'].forEach((t,i)=>{g.save();g.translate(300+i*25.4,300);g.rotate(-Math.PI/2);g.fillText(t,0,0);g.restore()})});
+ const lp=pcb(LX,LZ,4.4,4.4,0xc8261c,.4,lt);
+ for(let i=0;i<9;i++)box(.12,1.9,1.9,0x1a1a1a,LX-1+i*.25,.56+.95,LZ-.9,{m:.5,r:.4});box(2.2,.3,1.9,0x1a1a1a,LX,.56+.15,LZ-.9,{m:.5});
+ cyl(.4,.9,0x111111,LX-1.5,1.01,LZ+.9);cyl(.4,.9,0x111111,LX+1.6,1.01,LZ+.9);motLed=cyl(.12,.2,0x330000,LX-1.85,.66,LZ+.1,{e:0});
+ const lOut=terminal([lp(.3,1.3),lp(.3,2.1)],V(-1,0,0));terminal([lp(4.1,1.3),lp(4.1,2.1)],V(1,0,0));
+ const lPw=terminal([lp(.9,4.05),lp(1.6,4.05),lp(2.3,4.05)],V(0,0,1));/* +12V GND +5V */
+ const lH=[0,1,2,3,4,5].map(i=>lp(3.0+i*.254,3.45));header(lH);const l5=[lp(3.0,3.7),lp(3.0+5*.254,3.7)];header(l5);box(.3,.5,.58,0x111111,lH[5].x,1.0,lH[5].z+.12);
+ /* STM32F4 Discovery */
+ const SX=31,SZ=17.2,pidx={GND:0,'3V':2,PA1:6,PA2:8,PE9:14,PE10:16,PE11:18},HL=c=>1.6+c*.254;
+ const st=tex(9.7,6.6,90,'#1d3f9a',(g,s)=>{g.font='600 26px IBM Plex Sans';g.fillText('STM32F407G-DISC1',2.6*s,3.6*s);g.font='18px IBM Plex Sans';g.fillText('MB997E',2.6*s,4.15*s);g.font='600 15px IBM Plex Sans';
+  Object.entries(pidx).forEach(([k,i],j)=>{g.save();g.translate(HL(i)*s+5,1.05*s);g.rotate(Math.PI/2);g.fillText(k,0,0);g.restore()});g.fillText('P1',.6*s,.6*s);g.fillText('P2',.6*s,6.05*s)});
+ const sp=pcb(SX,SZ,9.7,6.6,0x1d3f9a,.4,st);
+ const outer=[],inner=[],f1=[],f2=[];for(let i=0;i<25;i++){outer.push(sp(HL(i),.42));inner.push(sp(HL(i),.68));f1.push(sp(HL(i),5.92));f2.push(sp(HL(i),6.18))}header([...outer,...inner,...f1,...f2]);
+ box(1.5,.18,1.5,0x161616,SX+.6,.66,SZ+.4,{r:.3});box(.8,.15,.8,0x161616,SX+3.2,.64,SZ-.6,{r:.3});box(.75,.45,.6,0xd8d8d8,SX+4.55,.8,SZ-.4,{m:.8});cyl(.22,.3,0x2a6fe0,SX-1.6,.74,SZ+1.4);cyl(.2,.25,0x111111,SX+1.2,.72,SZ+1.4);
+ const usb=new THREE.CatmullRomCurve3([V(SX+5,.8,SZ-.4),V(SX+8,.6,SZ-.3),V(SX+12,.2,SZ+4),V(SX+14,.1,SZ+14)]);scene.add(new THREE.Mesh(new THREE.TubeGeometry(usb,40,.16,8),new THREE.MeshStandardMaterial({color:0xcfcfcf,roughness:.3})));
+ flushPins();
+ const H=p=>({p,dir:UP,dup:true}),S=k=>H(outer[pidx[k]]);
+ /* --- kablolar: gerçek bağlantı listesi --- */
+ jumper(jk[0],bb(2,'+'),0xd3301f);                         /* adaptör + → + hattı */
+ jumper({p:V(BX-9.4+.26,.3,ROW['+']+.3),dir:V(1,0,0)},bb(3,'-'),0x111111);/* adaptör − → − hattı */
+ jumper(bb(9,'+'),bb(7,'a'),0xd3301f);                     /* + hattı → acil stop orta */
+ jumper(bb(8,'e'),rT[1],0xe57b1e);                         /* acil stop NC → röle COM */
+ jumper({p:V(12.4,4.3,9.5),dir:V(0,-1,0)},{...rT[1],p:rT[1].p.clone().add(V(0,.12,.12))},0xe7b400,[[13.5,2.4,12.6],[17,1.6,13.6],[19.5,1.4,4],[20.6,1.3,.2]]);/* reset → COM */
+ jumper({p:V(11.6,4.3,9.5),dir:V(0,-1,0)},rT[0],0xe7b400,[[12.6,2.2,12.9],[16.5,1.4,14.1],[19,1.2,3],[20.3,1.2,-.9]]);/* reset → NO */
+ jumper({...rT[0],p:rT[0].p.clone().add(V(0,.12,-.12))},bb(20,'c'),0xeeeeee,[[19.4,1.8,-1.4],[22,2.6,3.5],[col(20),2.2,6.4]]);/* NO → X */
+ jumper(H(rH[0]),bb(20,'b'),0xd3301f);jumper(H(rH[1]),bb(18,'-'),0x111111);jumper(H(rH[2]),bb(20,'d'),0xe57b1e);/* VCC, GND, IN */
+ jumper(bb(26,'d'),lPw[0],0xd3301f,[[col(26),2.6,5.4],[34,2.4,2.6],[LX-1.3,1.6,LZ+3.6]]);/* VM → +12V */
+ jumper(bb(30,'-'),lPw[1],0x111111,[[col(30),2.2,8.9],[37,2.6,5],[LX-.6,1.6,LZ+3.6]]);/* GND */
+ jumper(bb(14,'b'),S('PA1'),0x2aa05a);                     /* bölücü → PA1 */
+ jumper(bb(40,'-'),S('GND'),0x111111);
+ jumper(H(lH[0]),S('PE9'),0x8a3fd1,[[LX+.4,2.8,LZ+5],[32.5,2.6,11],[outer[pidx.PE9].x,2,15]]);
+ jumper(H(lH[1]),S('PE10'),0x1a6fd0,[[LX+.7,3.2,LZ+5.2],[33.2,2.9,11.3],[outer[pidx.PE10].x,2.2,15]]);
+ jumper(H(lH[2]),S('PE11'),0x9aa0a6,[[LX+1,3.6,LZ+5.4],[34,3.2,11.6],[outer[pidx.PE11].x,2.4,15]]);
+ jumper(lOut[0],{p:V(-7.7,3.6,10),dir:V(-1,0,0)},0xd3301f,[[30,2.4,-1.5],[22,3,-4],[14,2.6,13.5],[2,2.2,13.6],[-9,2.6,11.5]]);/* OUT1 → motor */
+ jumper(lOut[1],{p:V(-7.7,2.8,10),dir:V(-1,0,0)},0x111111,[[30,2.1,-.8],[22,2.7,-3.2],[14,2.2,13.9],[2,1.9,14],[-9,2.2,10.8]]);/* OUT2 → motor */
+ [[-.5,'3V',0xd3301f],[0,'PA2',0xe7b400],[.5,null,0x111111]].forEach(([d,k,c])=>jumper({p:V(d,.4,11.6),dir:V(0,0,1)},k?S(k):H(inner[0]),c,[[d,.6,14],[10+d,1,16.5],[20,1.6,15.5]]));
+ const VW={g:[[20,52,62],[11,1,4]],e:[[31,19,23],[31,1,5]],p:[[0,34,34],[0,4,2]]};$('views').addEventListener('click',e=>{const v=VW[e.target.dataset.v];if(!v)return;cam.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update()});
+ const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(stage)}
+
+/* ---------- döngü ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min((now-last)/1000,.033);last=now;step(dt);
+ const ang=L.th*R2D;$('rAng').textContent=fmt(ang)+'°';$('rTgt').textContent=fmt(cl(L.target,-89,89))+'°';$('rCur').textContent=fmt(Math.abs(L.i)*1000,0)+' mA';$('rX').textContent=fmt(L.X)+' V';
+ $('dRelay').classList.toggle('on',L.relay);$('dMot').classList.toggle('on',L.en&&L.VM>4.5);$('dLim').classList.toggle('on',L.limHit);
+ const on=(id,v)=>$(id).classList.toggle('on',v);on('w12',true);on('wA',L.A);on('wX',L.X>0);on('wXd',L.X>0);on('wVM',L.VM>4.5);on('wM',L.en&&Math.abs(L.i)>0.005);on('wDiv',L.X>0);
+ $('esL').setAttribute('y2',L.estop?30:50);$('esL').setAttribute('y1',L.estop?50:50);$('rcL').setAttribute('y2',L.relay?130:112);$('rsL').setAttribute('y1',L.reset?50:38);$('rsL').setAttribute('y2',L.reset?50:38);
+ if(pointerG){pointerG.rotation.y=-L.th;relayLed.material.emissive.setHex(L.relay?0xff2a10:0);motLed.material.emissive.setHex(L.en&&L.VM>4.5?0xff2a10:0);stopCap.position.y=L.estop?1.05:1.4;ctl.update();renderer.render(scene,cam)}
+ drawScope();requestAnimationFrame(frame)}
+/* ---------- testler ---------- */
+function settle(tg,th0,cal){const s=Sys(th0,cal);s.target=tg;run(s,4);return s.th*R2D}
+function estop(v,sw){const tr=uni(.005,.012),s=Sys(-80,null,v);s.target=80;const tp=.8+uni(0,.3),o={};s.tRel=tr;
+ run(s,tp+1.5,(s,t)=>{if(t>=tp&&o.p==null){o.p=1;s.estop=true;if(!sw)s.sw=false}if(t>tp&&o.cut==null&&Math.abs(s.i)<.01){o.cut=t-tp;o.thc=s.th*R2D}});return{ms:o.cut*1000,dr:s.th*R2D-o.thc}}
+const sleep=()=>new Promise(r=>setTimeout(r,0));
+$('bRun').addEventListener('click',async()=>{const btn=$('bRun');btn.disabled=true;rnd=rngF(Date.now()&0xffff);const tot=60*2+60+100;let done=0;const tick=async()=>{done++;$('prog').style.width=(100*done/tot)+'%';if(done%6===0)await sleep()};
+ $('runInfo').textContent='Çalışıyor…';const tg=Array.from({length:20},(_,i)=>-80+i*160/19);const R={};
+ for(const [k,cal] of [['nc',null],['c',makeCal()]]){R[k]=[];for(const t of tg){const rep=[];for(let r=0;r<3;r++){rep.push(settle(t,uni(-85,85),cal)+uni(-.25,.25)-t);await tick()}R[k].push(rep)}}
+ const sw=[],hw=[];for(let i=0;i<30;i++){sw.push(estop(60,true));await tick()}for(let i=0;i<30;i++){hw.push(estop(60,false));await tick()}
+ const cl2=makeCal();let viol=0,mx=-99;for(let i=0;i<100;i++){const t=(rnd()<.5?-1:1)*uni(95,150),s=Sys(uni(-60,60),cl2);s.target=t;let pk=0;run(s,4,s=>{pk=Math.max(pk,Math.abs(s.th*R2D))});mx=Math.max(mx,pk-P.lim);if(pk>P.lim+1)viol++;await tick()}
+ const flat=a=>a.flat(),mabs=a=>a.reduce((x,y)=>x+Math.abs(y),0)/a.length,rng=r=>Math.max(...r)-Math.min(...r);
+ const eC=flat(R.c),eN=flat(R.nc),rep=R.c.map(rng).reduce((a,b)=>a+b,0)/20,sMs=sw.map(o=>o.ms),hMs=hw.map(o=>o.ms),dr=sw.map(o=>Math.abs(o.dr));
+ const rows=[['Açı hatası, ortalama mutlak (kalibrasyonlu)','≤ 1,0°',fmt(mabs(eC),2)+'°',mabs(eC)<=1],['Açı hatası, ortalama mutlak (kalibrasyonsuz)','≤ 1,0°',fmt(mabs(eN),2)+'°',mabs(eN)<=1],['Tekrarlanabilirlik (3 tekrar aralığı, ort.)','≤ 0,5°',fmt(rep,2)+'°',rep<=.5],
+  ['Acil stop → motor akımı sıfır, yazılım çalışırken','≤ 20 ms, 30/30',fmt(Math.min(...sMs))+'–'+fmt(Math.max(...sMs))+' ms, '+sMs.filter(x=>x<=20).length+'/30',sMs.every(x=>x<=20)],
+  ['Acil stop → motor akımı sıfır, yazılım çökmüşken','≤ 20 ms, 30/30',fmt(Math.min(...hMs))+'–'+fmt(Math.max(...hMs))+' ms, '+hMs.filter(x=>x<=20).length+'/30',hMs.every(x=>x<=20)],
+  ['Kesilmeden sonra kayma (60°/s)','≤ 2°','ort. '+fmt(dr.reduce((a,b)=>a+b)/30,2)+'°, maks '+fmt(Math.max(...dr),2)+'°',Math.max(...dr)<=2],['Yazılım sınırı aşımı (100 komut)','≤ 1°, 0/100 ihlal',fmt(Math.max(mx,0),2)+'°, '+viol+'/100',viol===0]];
+ const tb=$('res');tb.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');r.forEach((c,i)=>{const td=document.createElement('td');if(i===3){td.textContent=c?'Sağlandı':'Sağlanmadı';td.className=c?'pass':'fail'}else{td.textContent=c;if(i>0)td.className='n'}tr.appendChild(td)});tb.appendChild(tr)});
+ drawErr(tg,R);drawStop(sMs,hMs);$('runInfo').textContent='Tamamlandı · '+new Date().toLocaleString('tr-TR');btn.disabled=false});
+let errData=null,stopData=null;
+function drawErr(tg,R){errData={tg,R};const s=$('fErr');const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=10,pt=10,pb=30,x=v=>pl+(v+90)/180*(W-pl-pr),y=v=>pt+(1-(v+4.5)/6)*(H-pt-pb);let o='';
+ [-4,-3,-2,-1,0,1].forEach(v=>{o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}°</text>`});
+ o+=`<rect x="${pl}" y="${y(1)}" width="${W-pl-pr}" height="${y(-1)-y(1)}" fill="var(--ok)" opacity=".1"/>`;[-80,-40,0,40,80].forEach(v=>o+=`<text x="${x(v)}" y="${H-8}" text-anchor="middle">${v}°</text>`);
+ [['nc','var(--red)'],['c','var(--ink)']].forEach(([k,c])=>R[k].forEach((rep,i)=>rep.forEach(e=>o+=`<circle cx="${x(tg[i])}" cy="${y(cl(e,-4.4,1.4))}" r="3.5" fill="${c}"/>`)));
+ o+=`<text x="${W-pr}" y="${y(-2.3)}" text-anchor="end" fill="var(--red)">kalibrasyonsuz</text><text x="${W-pr}" y="${y(.55)}" text-anchor="end">kalibrasyonlu</text>`;s.innerHTML=o};f();new ResizeObserver(f).observe(s)}
+function drawStop(a,b){const s=$('fStop');const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=10,pt=10,pb=30,mx=Math.max(50,...b),y=v=>pt+(1-v/mx)*(H-pt-pb),bw=(W-pl-pr)/60;let o='';
+ [0,10,20,30,40,50].filter(v=>v<=mx).forEach(v=>o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+ a.concat(b).forEach((v,i)=>o+=`<rect x="${pl+i*bw+1}" y="${y(v)}" width="${Math.max(bw-2,1)}" height="${y(0)-y(v)}" fill="${i<30?'var(--ink)':'var(--off)'}"/>`);
+ o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(20)}" y2="${y(20)}" stroke="var(--red)" stroke-dasharray="5 4"/><text x="${W-pr}" y="${y(20)-6}" text-anchor="end" fill="var(--red)">hedef 20 ms</text>`;
+ o+=`<text x="${pl+15*bw}" y="${H-8}" text-anchor="middle">yazılım çalışıyor</text><text x="${pl+45*bw}" y="${H-8}" text-anchor="middle">yazılım çökmüş</text>`;s.innerHTML=o};f();new ResizeObserver(f).observe(s)}
+/* ---------- model tablosu ve arşiv ---------- */
+const par=[['Motor','TT redüktörlü DC, 1:48, R = 7,5 Ω, Kₑ = 0,0055 V·s/rad','TT motor tipik değerleri'],['Yük ataleti','3,5·10⁻⁴ kg·m² (çıkış milinde)','rotor (yansıyan) + 18 cm çubuk'],['Sürtünme','Coulomb 0,04 N·m, statik 0,05 N·m','dişli kutusu kayıpları, varsayım'],['Sürücü','L298N, ~2 V düşüm, PWM ≤ %50 (TT motor 6 V sınırı)','veri sayfası'],['Konum algılayıcı','10 kΩ pot, 270°, ±4° doğrusalsızlık, 0,25° gürültü','ucuz karbon pot, varsayım'],['Kalibrasyon','9 nokta (−90…90°, 22,5° arayla), ölçekten ±0,25° okuma','A3 açı ölçeği, R = 15 cm'],['Kontrol','PID 1 kHz, Kp 0,06/°, Ki 0,4, Kd 0,0012; hız 60°/s, ivme 150°/s²','ayar'],['Yazılım sınırı','±89° hedef kırpma, ±90,5° üzerinde geri çekme','tasarım'],['Röle','JQC-3F 12 V; çekme 10 ms, bırakma 5–12 ms (yalnız kilitlemeyi etkiler; acil stop beslemeyi doğrudan keser)','veri sayfası + bobin diyotu etkisi'],['Bara kondansatörü','220 µF (L298N kartı); harici 470 µF kaldırıldı','simülasyon bulgusu'],['Durdurma izleme','X hattı 10k/3,3k bölücü → PA1, eşik 6 V','tasarım']];
+$('par').innerHTML=par.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const arch=[['Aşama 1','Konu ve ölçülebilir başarı ölçütü','Çelikkubbe esinli tek eksen pan platformu; güvenlik alt sistemi seçildi.'],['Aşama 2','Proje önerisi','Kapsam, sıra ve ölçüm yöntemi (bağımsız referans: açı ölçeği, osiloskop).'],['Aşama 3','Benzer çalışmalar ve plan','Form gönderildi.'],['Aşama 4','Depo, hedef değerler, malzeme durumu','GitHub deposu ve README; 3 benzer çalışma; form gönderildi.'],['Aşama 5','Tasarım ve dijital ikiz','Donanım kurulumu başladı; sistem bu sayfadaki simülasyon ortamında modellendi ve ölçütler test edildi.']];
+$('arch').innerHTML=arch.map(a=>`<li><div><b>${a[0]}</b></div><div><b>${a[1]}</b><br><span class="tag">${a[2]}</span></div></li>`).join('');
+init3D();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
