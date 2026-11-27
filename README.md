@@ -114,6 +114,38 @@ Simülasyonu yeniden çalıştırmak için: `python3 sim/sim.py && python3 sim/p
 
 **Literatür özeti:** İncelenen üç çalışma da pan-tilt ya da tek eksenli konum kontrolü üzerinde duruyor ve başarıyı açı hatası, oturma süresi ya da hareket aralığı gibi ölçütlerle veriyor. Selverajoor (2017) 45°'lik hedefte %1,5 açı hatası, Maung ve arkadaşları (2018) enkoderli DC motorda 0,5 s oturma süresi bildiriyor; bu değerler bu projedeki ≤ 1,0° açı hatası hedefi için makul bir çerçeve sunuyor. Üç çalışmanın hiçbirinde donanımsal acil durdurma ya da durma süresi ölçümü yer almıyor. Bu proje, konum kontrolünü yazılımdan bağımsız bir güvenlik zinciriyle birleştirip bu zincirin performansını sayısal olarak ölçerek bu boşluğa katkı sunmayı amaçlıyor.
 
+### Science AI taraması (Aşama 5)
+
+Arama: *position control emergency stop safety embedded* (Science AI Research Gap Finder, 27.11.2026). Konu açıldı: 8 makalelik karşılaştırma tablosu ve 5 açık boşluk.
+
+| Çalışma | Yıl | Yayın | Konu | Bildirilen ölçüt / değer | Bu projeye yakınlığı |
+|---|---|---|---|---|---|
+| HALO: Fault-Tolerant Safety Architecture for High-Speed Autonomous Racing | 2026 | ACM Trans. on Cyber-Physical Systems | Otonom yarış aracında hataya dayanıklı güvenlik mimarisi | EKF konum kestirimi 100 Hz, GNSS 20 Hz | En yakın: güvenlik mimarisini kontrol sisteminden ayırıyor |
+| An Intelligent In-Cabin Health Monitoring and Automated Emergency Response System Using Real-Time Data Analysis | 2026 | IJRASET | Sürücü sağlığına göre otomatik acil müdahale (ESP32) | Hız düşürme motor sürücüsüyle; ___ | Acil durdurma eylemi var, durma süresi ölçülmemiş |
+| Edge-based danger detection system using phrase recognition on STM32 microcontroller with FreeRTOS and GSM communication | 2026 | Discover Electronics | STM32 üzerinde yerel tehlike algılama | Doğruluk %73,3, ret oranı %96,7, güç 0,708 W | Aynı mikrodenetleyici ailesi; algılamadan eyleme gecikme ölçülmemiş |
+| A Multi-Controller Embedded Intelligent Crane System with Integrated Fire Safety for Light-Load Material Handling | 2026 | Sensors | Gömülü vinç sistemi + yangın güvenliği | Verim artışı %29,6, alarm ve söndürme (30 ± 5) s | Konum/hareket kontrolü + güvenlik modülü birlikte |
+| Smart Emergency Helmet for Accident Detection and Alert System Using GPS and GSM | 2026 | IJRASET | Kaza algılama ve uyarı | Eşik tabanlı tetikleme; ___ | Güvenlik tetiklemesi, kontrol döngüsü yok |
+
+Tablodaki diğer üç çalışma (sürücü performansı değerlendirme, kadın güvenliği uyarı sistemi, tünel boşluk tespiti) yalnızca algılama/uyarı odaklı olduğu için karşılaştırmaya alınmadı.
+
+**Science AI'ın açık boşlukları ve bu projenin karşılığı:**
+
+1. *Güvenli durdurma eylemleri (motor sürücüsüyle hız düşürme vb.) doğrulanmış bir kontrol döngüsü ya da hata toleransı analizi olmadan uygulanıyor; sensör hatası veya iletişim kopması altında davranış değerlendirilmemiş.* → Bu proje acil durdurmayı yazılımdan bağımsız donanımla yapıyor ve "yazılım çökmüş" senaryosunu ayrıca test ediyor.
+2. *Güvenilirlik çok küçük örneklemlerle (18 senaryo, n = 4 tekrar, 11 senaryo) değerlendirilmiş; durdurma eylemlerinin hata oranı istatistiksel olarak karakterize edilmemiş.* → Bu projede 30 + 30 acil durdurma, 60 konumlama ve 100 sınır denemesi tanımlı.
+3. *Kısıtlı bir mikrodenetleyicide algılamadan eyleme geçen gecikmenin otomatik acil durdurmaya etkisi değerlendirilmemiş.* → Bu projenin ana ölçütlerinden biri basıştan motor akımının kesilmesine kadar geçen süre (osiloskopla).
+4. *Hataya dayanıklı mimariler yalnız yüksek hızlı yarışta gösterilmiş; diğerleri küçük tezgâh testleriyle sınırlı.*
+5. *Acil tetikleme sabit eşiklerle yapılıyor; uyarlanır eşik değerlendirilmemiş.* (Bu proje kapsamı dışında.)
+
+**Literatür özeti:** Science AI taramasında bulunan sekiz çalışma, gömülü güvenlik sistemlerini çoğunlukla algılama ve uyarı tarafından ele alıyor; güvenli durdurma eylemi, çalışmaların çoğunda doğrulanmamış basit bir aktüatör komutu olarak kalıyor. Bu projeye en yakın çalışma, güvenlik mimarisini kontrol sisteminden ayıran HALO (2026), ancak otonom yarış aracı gibi büyük ölçekli bir platformda. STM32 üzerinde tehlike algılayan çalışma (2026) doğruluk ve güç tüketimini ölçerken algılamadan eyleme geçen gecikmeyi ölçmüyor; vinç çalışması (2026) ise yangın güvenliği için (30 ± 5) s'lik bir müdahale süresi bildiriyor. Çalışmaların hiçbiri, yazılım çöktüğünde bile çalışan donanımsal bir durdurmanın gecikmesini ve sonrasındaki kaymayı tekrarlı denemelerle ölçmüyor. Bu proje, tek eksenli konum kontrolünü yazılımdan bağımsız bir acil durdurma zinciriyle birleştirip durma süresini, kaymayı ve sınır aşımını tanımlı deneme sayılarıyla ölçerek bu boşluğa katkı sunuyor.
+
+Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler ___):
+
+- ___, *HALO: Fault-Tolerant Safety Architecture For High-Speed Autonomous Racing*, ACM Transactions on Cyber-Physical Systems, 2026.
+- ___, *An Intelligent In-Cabin Health Monitoring and Automated Emergency Response System Using Real-Time Data Analysis*, International Journal for Research in Applied Science and Engineering Technology, 2026.
+- ___, *Edge-based danger detection system using phrase recognition on STM32 microcontroller with FreeRTOS and GSM communication*, Discover Electronics, 2026.
+- ___, *A Multi-Controller Embedded Intelligent Crane System with Integrated Fire Safety for Light-Load Material Handling*, Sensors, 2026.
+- ___, *Smart Emergency Helmet for Accident Detection and Alert System Using GPS and GSM*, International Journal for Research in Applied Science and Engineering Technology, 2026.
+
 ## Tasarım değişiklikleri (Aşama 4'ten bu yana)
 
 | Önce | Şimdi | Neden |
