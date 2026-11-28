@@ -18,6 +18,20 @@ Breadboard'da kullanılan hatlar: kırmızı **(+) hat** = 12 V (acil stop'tan �
 | Röle modülü GND | (−) hat | |
 | Röle NC (sağ klemens) | boş | |
 
+## İkinci röle (motor hattını kesen kontak)
+
+Acil stop'ta yazılımdan bağımsız durma süresini 20 ms'nin altına indirmek için motor hattına ikinci bir röle kontağı seri girer. Elde tek kontaklı (JQC-3F, 1 değiştirmeli) röle modülü olduğu için ikinci kontak, ikinci bir röle modülüyle sağlanır.
+
+| Nereden | Nereye | Not |
+|---|---|---|
+| 2. röle modülü VCC | X sırası | 1. röleyle aynı bobin hattı |
+| 2. röle modülü IN | X sırası | |
+| 2. röle modülü GND | (−) hat | |
+| L298N OUT1 | 2. röle COM | |
+| 2. röle NO | Motorun 1. ucu | Röle çekikken motor bağlı, bırakınca açık |
+| L298N OUT2 | Motorun 2. ucu | Doğrudan |
+| 2. röle NC | boş | |
+
 ## Motor beslemesi
 
 | Nereden | Nereye | Not |
@@ -27,7 +41,7 @@ Breadboard'da kullanılan hatlar: kırmızı **(+) hat** = 12 V (acil stop'tan �
 | VM sırası | L298N +12V | |
 | L298N GND | (−) hat | |
 | L298N +5V | boş | |
-| L298N OUT1 / OUT2 | Motorun iki ucu | Ters dönerse yazılımda düzeltilir; motor uçlarına 100 nF |
+| L298N OUT1 / OUT2 | Motorun iki ucu (OUT1 2. röle kontağı üzerinden) | Ters dönerse yazılımda düzeltilir; motor uçlarına 100 nF |
 | L298N OUT3 / OUT4 | boş | |
 
 ## İzleme ve STM32

@@ -97,7 +97,7 @@ a{color:inherit;text-underline-offset:3px}
 </div></section>
 
 <section class="band" id="devre" style="padding-top:0"><div class="wrap">
-<h2>Devre şeması</h2><p class="lead">Enerjili hatlar kırmızı yanar. Röle COM–NO kontağı reset butonuna paralel: reset'e basılınca röle çeker ve kendini tutar, acil stop hattı keser.</p>
+<h2>Devre şeması</h2><p class="lead">Enerjili hatlar kırmızı yanar. Röle COM–NO kontağı reset butonuna paralel: reset'e basılınca röle çeker ve kendini tutar, acil stop hattı keser. İkinci röle kontağı motor hattına seri girer ve acil stop'ta motoru doğrudan ayırır.</p>
 <div class="card scroll" style="margin-top:12px"><svg id="sch" viewBox="0 0 940 430" style="min-width:760px;width:100%;height:auto" role="img" aria-label="Acil durdurma ve sürücü devre şeması">
  <rect class="blk" x="16" y="30" width="96" height="60" rx="6"/><text x="64" y="56" text-anchor="middle">12 V</text><text x="64" y="74" text-anchor="middle">adaptör</text>
  <path class="w" id="w12" d="M112 50 H170"/>
@@ -112,14 +112,15 @@ a{color:inherit;text-underline-offset:3px}
  <path class="w" id="wXd" d="M440 50 H520"/>
  <polygon points="520,38 520,62 544,50" fill="var(--ink)"/><line x1="546" y1="36" x2="546" y2="64" stroke="var(--ink)" stroke-width="3"/><text x="533" y="84" text-anchor="middle">1N5819</text>
  <path class="w" id="wVM" d="M548 50 H640 M600 50 V110"/>
- <line x1="586" y1="112" x2="614" y2="112" stroke="var(--ink)" stroke-width="3"/><line x1="586" y1="120" x2="614" y2="120" stroke="var(--ink)" stroke-width="3"/><text x="622" y="122">220 µF</text>
+ <line x1="586" y1="112" x2="614" y2="112" stroke="var(--ink)" stroke-width="3"/><line x1="586" y1="120" x2="614" y2="120" stroke="var(--ink)" stroke-width="3"/><text x="594" y="132" text-anchor="end">220 µF</text>
  <rect class="blk" x="640" y="24" width="140" height="120" rx="6"/><text x="710" y="78" text-anchor="middle" style="font-weight:600">L298N</text><text x="710" y="98" text-anchor="middle">sürücü</text>
- <path class="w" id="wM" d="M780 60 H850 M780 110 H850 M850 60 V70 M850 110 V100"/>
+ <path class="w" id="wM" d="M780 60 H800 M830 60 H850 M780 110 H850 M850 60 V70 M850 110 V100"/>
+ <circle cx="800" cy="60" r="4" fill="var(--ink)"/><circle cx="830" cy="60" r="4" fill="var(--ink)"/><line id="r2L" x1="800" y1="60" x2="830" y2="60" stroke="var(--ink)" stroke-width="3"/><text x="815" y="40" text-anchor="middle">2. kontak</text><text x="815" y="52" text-anchor="middle" style="font-size:10px">(motor hattı)</text>
  <circle cx="850" cy="85" r="18" class="blk"/><text x="850" y="90" text-anchor="middle" style="font-weight:600">M</text><text x="880" y="90">TT motor</text>
  <path class="w" id="wDiv" d="M440 180 H380 M380 180 V196 M380 246 V262 M380 312 V330"/>
  <rect class="blk" x="370" y="196" width="20" height="50"/><text x="362" y="226" text-anchor="end">10 k</text>
  <rect class="blk" x="370" y="262" width="20" height="50"/><text x="362" y="292" text-anchor="end">3,3 k</text>
- <path class="sig" d="M380 254 H560 V320"/><text x="470" y="248">PA1 (≈3 V)</text>
+ <path class="sig" d="M380 254 H560 V320"/><text x="566" y="298">PA1 (≈3 V)</text>
  <rect class="blk" x="560" y="320" width="200" height="76" rx="6"/><text x="660" y="352" text-anchor="middle" style="font-weight:600">STM32F407</text><text x="660" y="372" text-anchor="middle">PID · 1 kHz</text>
  <path class="sig" d="M690 320 V144 M720 320 V144 M750 320 V144"/><text x="696" y="200">ENA</text><text x="726" y="230">IN1</text><text x="756" y="260">IN2</text>
  <rect class="blk" x="830" y="190" width="40" height="70" rx="4"/><text x="850" y="230" text-anchor="middle">pot</text><line x1="850" y1="103" x2="850" y2="190" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 4"/>
@@ -144,13 +145,13 @@ a{color:inherit;text-underline-offset:3px}
 </div></section>
 
 <section class="band" id="testler" style="padding-top:0"><div class="wrap">
-<h2>Doğrulama testleri</h2><p class="lead">README'deki başarı ölçütleri, aynı modelle otomatik test edilir: 20 hedef × 3 tekrar konumlama, 30 acil durdurma (yazılım çalışırken ve çökmüşken), 100 sınır komutu.</p>
+<h2>Doğrulama testleri</h2><p class="lead">README'deki başarı ölçütleri, aynı modelle otomatik test edilir: 20 hedef × 3 tekrar konumlama, 30 acil durdurma yazılım çalışırken, 30 yazılım çökmüşken (ikinci röle kontağıyla) ve karşılaştırma için 30 ikinci kontaksız, 100 sınır komutu.</p>
 <div class="row" style="margin-top:12px"><button class="pri" id="bRun">Testleri çalıştır</button><span class="tag" id="runInfo" style="align-self:center"></span></div>
 <div class="bar" style="margin-top:10px"><i id="prog"></i></div>
 <div class="card" style="margin-top:14px"><table class="stack"><thead><tr><th>Ölçüt</th><th>Hedef</th><th>Sonuç</th><th>Durum</th></tr></thead><tbody id="res"><tr><td colspan="4" class="tag">Testler henüz çalıştırılmadı.</td></tr></tbody></table></div>
 <div class="grid2" style="margin-top:14px">
  <div class="card"><b>Konum hatası, 20 hedef × 3 tekrar</b><div class="fig"><svg id="fErr"></svg></div></div>
- <div class="card"><b>Acil durdurma kesilme süresi, 30 deneme</b><div class="fig"><svg id="fStop"></svg></div></div>
+ <div class="card"><b>Acil durdurma kesilme süresi, 30 + 30 + 30 deneme (ms)</b><div class="fig"><svg id="fStop"></svg></div></div>
 </div>
 </div></section>
 
@@ -181,7 +182,7 @@ const inl=th=>{const x=(th+135)/270;return P.inl1*Math.sin(Math.PI*x)+P.inl3*Mat
 const CALX=[-90,-67.5,-45,-22.5,0,22.5,45,67.5,90];
 function makeCal(){const t=CALX.map(c=>c+uni(-.25,.25));return{m:t.map(v=>v+inl(v)),t}}
 function interp(x,xs,ys){if(x<=xs[0])return ys[0]+(x-xs[0])*(ys[1]-ys[0])/(xs[1]-xs[0]);const n=xs.length-1;if(x>=xs[n])return ys[n]+(x-xs[n])*(ys[n]-ys[n-1])/(xs[n]-xs[n-1]);for(let i=0;i<n;i++)if(x<xs[i+1])return ys[i]+(x-xs[i])*(ys[i+1]-ys[i])/(xs[i+1]-xs[i])}
-function Sys(th0,cal,vmax){const s={th:th0*D2R,w:0,VM:P.Vadp-P.Vdio,X:P.Vadp,A:true,relay:true,en:true,u:0,I:0,cal,vmax:vmax||P.vmax,i:0,sw:true,hold:false,target:th0,limHit:false,pull:0,rel:0,tRel:.008,reset:false,estop:false};
+function Sys(th0,cal,vmax){const s={th:th0*D2R,w:0,VM:P.Vadp-P.Vdio,X:P.Vadp,A:true,relay:true,en:true,u:0,I:0,cal,vmax:vmax||P.vmax,i:0,sw:true,hold:false,target:th0,limHit:false,pull:0,rel:0,tRel:.008,reset:false,estop:false,relay2:true};
  s.filt=s.th*R2D+inl(s.th*R2D);s.prev=read(s);s.ref=read(s);return s}
 function read(s){return s.cal?interp(s.filt,s.cal.m,s.cal.t):s.filt}
 function ctrl(s){s.filt+=0.15*(s.th*R2D+inl(s.th*R2D)+gauss()*P.noise-s.filt);
@@ -203,9 +204,9 @@ function phys(s){
  s.X=(s.A&&(s.relay||s.reset))?P.Vadp:0;
  if(s.X>0){s.VM=P.Vadp-P.Vdio}else{const load=s.en?P.Iq+Math.abs(s.i)*Math.abs(s.u):P.Iq;s.VM=Math.max(s.VM-load/P.C*DT,0);if(s.VM<4.5)s.en=false}
  if(s.X>0&&s.VM>4.5&&!s.sw&&!s.en)s.en=true;
- const Vd=Math.max(s.VM-P.Vdrop,0);const i=s.en?(s.u*Vd-P.Ke*P.N*s.w)/P.R:0;const Tm=P.eta*P.N*P.Ke*i;
+ const Vd=Math.max(s.VM-P.Vdrop,0);const mline=s.relay2===false?true:s.relay;const i=(s.en&&mline)?(s.u*Vd-P.Ke*P.N*s.w)/P.R:0;const Tm=P.eta*P.N*P.Ke*i;
  if(Math.abs(s.w)<1e-3&&Math.abs(Tm)<P.Ts)s.w=0;else{const sg=Math.abs(s.w)>1e-3?Math.sign(s.w):Math.sign(Tm);const Tf=P.Tc*sg+P.b*s.w;let w2=s.w+(Tm-Tf)/P.J*DT;if(s.w!==0&&Math.sign(w2)!==Math.sign(s.w)&&Math.abs(Tm)<P.Ts)w2=0;s.w=w2}
- s.th+=s.w*DT;s.i=i;s.Vmot=s.en?s.u*Vd:P.Ke*P.N*s.w}
+ s.th+=s.w*DT;s.i=i;s.Vmot=(s.en&&mline)?s.u*Vd:P.Ke*P.N*s.w}
 function run(s,T,ev){const n=Math.round(TC/DT);let k=0,t=0;while(t<T){ev&&ev(s,t);if(k%n===0)ctrl(s);phys(s);t+=DT;k++}return s}
 /* ---------- canlı sistem ---------- */
 let CAL=makeCal();const L=Sys(0,CAL);L.onRestore=m=>{$('tgt').value=Math.round(m);msg('Güç geri geldi. Sistem yeni komut bekliyor, kendiliğinden hareket etmez.')};
@@ -356,40 +357,41 @@ function frame(now){const dt=Math.min((now-last)/1000,.033);last=now;step(dt);
  const ang=L.th*R2D;$('rAng').textContent=fmt(ang)+'°';$('rTgt').textContent=fmt(cl(L.target,-89,89))+'°';$('rCur').textContent=fmt(Math.abs(L.i)*1000,0)+' mA';$('rX').textContent=fmt(L.X)+' V';
  $('dRelay').classList.toggle('on',L.relay);$('dMot').classList.toggle('on',L.en&&L.VM>4.5);$('dLim').classList.toggle('on',L.limHit);
  const on=(id,v)=>$(id).classList.toggle('on',v);on('w12',true);on('wA',L.A);on('wX',L.X>0);on('wXd',L.X>0);on('wVM',L.VM>4.5);on('wM',L.en&&Math.abs(L.i)>0.005);on('wDiv',L.X>0);
- $('esL').setAttribute('y2',L.estop?30:50);$('esL').setAttribute('y1',L.estop?50:50);$('rcL').setAttribute('y2',L.relay?130:112);$('rsL').setAttribute('y1',L.reset?50:38);$('rsL').setAttribute('y2',L.reset?50:38);
+ $('esL').setAttribute('y2',L.estop?30:50);$('esL').setAttribute('y1',L.estop?50:50);$('rcL').setAttribute('y2',L.relay?130:112);$('r2L').setAttribute('y2',L.relay?60:46);$('rsL').setAttribute('y1',L.reset?50:38);$('rsL').setAttribute('y2',L.reset?50:38);
  if(pointerG){pointerG.rotation.y=-L.th;relayLed.material.emissive.setHex(L.relay?0xff2a10:0);motLed.material.emissive.setHex(L.en&&L.VM>4.5?0xff2a10:0);stopCap.position.y=L.estop?1.05:1.4;ctl.update();renderer.render(scene,cam)}
  drawScope();requestAnimationFrame(frame)}
 /* ---------- testler ---------- */
 function settle(tg,th0,cal){const s=Sys(th0,cal);s.target=tg;run(s,4);return s.th*R2D}
-function estop(v,sw){const tr=uni(.005,.012),s=Sys(-80,null,v);s.target=80;const tp=.8+uni(0,.3),o={};s.tRel=tr;
+function estop(v,sw,r2){const tr=uni(.005,.012),s=Sys(-80,null,v);s.relay2=r2!==false;s.target=80;const tp=.8+uni(0,.3),o={};s.tRel=tr;
  run(s,tp+1.5,(s,t)=>{if(t>=tp&&o.p==null){o.p=1;s.estop=true;if(!sw)s.sw=false}if(t>tp&&o.cut==null&&Math.abs(s.i)<.01){o.cut=t-tp;o.thc=s.th*R2D}});return{ms:o.cut*1000,dr:s.th*R2D-o.thc}}
 const sleep=()=>new Promise(r=>setTimeout(r,0));
-$('bRun').addEventListener('click',async()=>{const btn=$('bRun');btn.disabled=true;rnd=rngF(Date.now()&0xffff);const tot=60*2+60+100;let done=0;const tick=async()=>{done++;$('prog').style.width=(100*done/tot)+'%';if(done%6===0)await sleep()};
+$('bRun').addEventListener('click',async()=>{const btn=$('bRun');btn.disabled=true;rnd=rngF(Date.now()&0xffff);const tot=60*2+90+100;let done=0;const tick=async()=>{done++;$('prog').style.width=(100*done/tot)+'%';if(done%6===0)await sleep()};
  $('runInfo').textContent='Çalışıyor…';const tg=Array.from({length:20},(_,i)=>-80+i*160/19);const R={};
  for(const [k,cal] of [['nc',null],['c',makeCal()]]){R[k]=[];for(const t of tg){const rep=[];for(let r=0;r<3;r++){rep.push(settle(t,uni(-85,85),cal)+uni(-.25,.25)-t);await tick()}R[k].push(rep)}}
- const sw=[],hw=[];for(let i=0;i<30;i++){sw.push(estop(60,true));await tick()}for(let i=0;i<30;i++){hw.push(estop(60,false));await tick()}
+ const sw=[],hw=[],h0=[];for(let i=0;i<30;i++){sw.push(estop(60,true));await tick()}for(let i=0;i<30;i++){hw.push(estop(60,false));await tick()}for(let i=0;i<30;i++){h0.push(estop(60,false,false));await tick()}
  const cl2=makeCal();let viol=0,mx=-99;for(let i=0;i<100;i++){const t=(rnd()<.5?-1:1)*uni(95,150),s=Sys(uni(-60,60),cl2);s.target=t;let pk=0;run(s,4,s=>{pk=Math.max(pk,Math.abs(s.th*R2D))});mx=Math.max(mx,pk-P.lim);if(pk>P.lim+1)viol++;await tick()}
  const flat=a=>a.flat(),mabs=a=>a.reduce((x,y)=>x+Math.abs(y),0)/a.length,rng=r=>Math.max(...r)-Math.min(...r);
- const eC=flat(R.c),eN=flat(R.nc),rep=R.c.map(rng).reduce((a,b)=>a+b,0)/20,sMs=sw.map(o=>o.ms),hMs=hw.map(o=>o.ms),dr=sw.map(o=>Math.abs(o.dr));
+ const eC=flat(R.c),eN=flat(R.nc),rep=R.c.map(rng).reduce((a,b)=>a+b,0)/20,sMs=sw.map(o=>o.ms),hMs=hw.map(o=>o.ms),h0Ms=h0.map(o=>o.ms),dr=sw.map(o=>Math.abs(o.dr));
  const rows=[['Açı hatası, ortalama mutlak (kalibrasyonlu)','≤ 1,0°',fmt(mabs(eC),2)+'°',mabs(eC)<=1],['Açı hatası, ortalama mutlak (kalibrasyonsuz)','≤ 1,0°',fmt(mabs(eN),2)+'°',mabs(eN)<=1],['Tekrarlanabilirlik (3 tekrar aralığı, ort.)','≤ 0,5°',fmt(rep,2)+'°',rep<=.5],
   ['Acil stop → motor akımı sıfır, yazılım çalışırken','≤ 20 ms, 30/30',fmt(Math.min(...sMs))+'–'+fmt(Math.max(...sMs))+' ms, '+sMs.filter(x=>x<=20).length+'/30',sMs.every(x=>x<=20)],
-  ['Acil stop → motor akımı sıfır, yazılım çökmüşken','≤ 20 ms, 30/30',fmt(Math.min(...hMs))+'–'+fmt(Math.max(...hMs))+' ms, '+hMs.filter(x=>x<=20).length+'/30',hMs.every(x=>x<=20)],
+  ['Acil stop → motor akımı sıfır, yazılım çökmüşken (2. kontak ile)','≤ 20 ms, 30/30',fmt(Math.min(...hMs))+'–'+fmt(Math.max(...hMs))+' ms, '+hMs.filter(x=>x<=20).length+'/30',hMs.every(x=>x<=20)],
+  ['Aynı test, 2. kontak olmadan (ilk tasarım)','≤ 20 ms, 30/30',fmt(Math.min(...h0Ms))+'–'+fmt(Math.max(...h0Ms))+' ms, '+h0Ms.filter(x=>x<=20).length+'/30',h0Ms.every(x=>x<=20)],
   ['Kesilmeden sonra kayma (60°/s)','≤ 2°','ort. '+fmt(dr.reduce((a,b)=>a+b)/30,2)+'°, maks '+fmt(Math.max(...dr),2)+'°',Math.max(...dr)<=2],['Yazılım sınırı aşımı (100 komut)','≤ 1°, 0/100 ihlal',fmt(Math.max(mx,0),2)+'°, '+viol+'/100',viol===0]];
  const tb=$('res');tb.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');r.forEach((c,i)=>{const td=document.createElement('td');if(i===3){td.textContent=c?'Sağlandı':'Sağlanmadı';td.className=c?'pass':'fail'}else{td.textContent=c;if(i>0)td.className='n'}tr.appendChild(td)});tb.appendChild(tr)});
- drawErr(tg,R);drawStop(sMs,hMs);$('runInfo').textContent='Tamamlandı · '+new Date().toLocaleString('tr-TR');btn.disabled=false});
+ drawErr(tg,R);drawStop(sMs,h0Ms,hMs);$('runInfo').textContent='Tamamlandı · '+new Date().toLocaleString('tr-TR');btn.disabled=false});
 let errData=null,stopData=null;
 function drawErr(tg,R){errData={tg,R};const s=$('fErr');const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=10,pt=10,pb=30,x=v=>pl+(v+90)/180*(W-pl-pr),y=v=>pt+(1-(v+4.5)/6)*(H-pt-pb);let o='';
  [-4,-3,-2,-1,0,1].forEach(v=>{o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}°</text>`});
  o+=`<rect x="${pl}" y="${y(1)}" width="${W-pl-pr}" height="${y(-1)-y(1)}" fill="var(--ok)" opacity=".1"/>`;[-80,-40,0,40,80].forEach(v=>o+=`<text x="${x(v)}" y="${H-8}" text-anchor="middle">${v}°</text>`);
  [['nc','var(--red)'],['c','var(--ink)']].forEach(([k,c])=>R[k].forEach((rep,i)=>rep.forEach(e=>o+=`<circle cx="${x(tg[i])}" cy="${y(cl(e,-4.4,1.4))}" r="3.5" fill="${c}"/>`)));
  o+=`<text x="${W-pr}" y="${y(-2.3)}" text-anchor="end" fill="var(--red)">kalibrasyonsuz</text><text x="${W-pr}" y="${y(.55)}" text-anchor="end">kalibrasyonlu</text>`;s.innerHTML=o};f();new ResizeObserver(f).observe(s)}
-function drawStop(a,b){const s=$('fStop');const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=10,pt=10,pb=30,mx=Math.max(50,...b),y=v=>pt+(1-v/mx)*(H-pt-pb),bw=(W-pl-pr)/60;let o='';
+function drawStop(a,b,c){const s=$('fStop');const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=44,pr=10,pt=10,pb=30,mx=Math.max(50,...b),y=v=>pt+(1-v/mx)*(H-pt-pb),bw=(W-pl-pr)/90;let o='';
  [0,10,20,30,40,50].filter(v=>v<=mx).forEach(v=>o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
- a.concat(b).forEach((v,i)=>o+=`<rect x="${pl+i*bw+1}" y="${y(v)}" width="${Math.max(bw-2,1)}" height="${y(0)-y(v)}" fill="${i<30?'var(--ink)':'var(--off)'}"/>`);
+ a.concat(b,c).forEach((v,i)=>o+=`<rect x="${pl+i*bw+1}" y="${y(v)}" width="${Math.max(bw-2,1)}" height="${y(0)-y(v)}" fill="${i<30?'var(--ink)':i<60?'var(--off)':'#1aa6c8'}"/>`);
  o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(20)}" y2="${y(20)}" stroke="var(--red)" stroke-dasharray="5 4"/><text x="${W-pr}" y="${y(20)-6}" text-anchor="end" fill="var(--red)">hedef 20 ms</text>`;
- o+=`<text x="${pl+15*bw}" y="${H-8}" text-anchor="middle">yazılım çalışıyor</text><text x="${pl+45*bw}" y="${H-8}" text-anchor="middle">yazılım çökmüş</text>`;s.innerHTML=o};f();new ResizeObserver(f).observe(s)}
+ o+=`<text x="${pl+15*bw}" y="${H-8}" text-anchor="middle">yazılım çalışıyor</text><text x="${pl+45*bw}" y="${H-8}" text-anchor="middle">çökmüş, 2. kontaksız</text><text x="${pl+75*bw}" y="${H-8}" text-anchor="middle">çökmüş, 2. kontaklı</text>`;s.innerHTML=o};f();new ResizeObserver(f).observe(s)}
 /* ---------- model tablosu ve arşiv ---------- */
-const par=[['Motor','TT redüktörlü DC, 1:48, R = 7,5 Ω, Kₑ = 0,0055 V·s/rad','TT motor tipik değerleri'],['Yük ataleti','3,5·10⁻⁴ kg·m² (çıkış milinde)','rotor (yansıyan) + 18 cm çubuk'],['Sürtünme','Coulomb 0,04 N·m, statik 0,05 N·m','dişli kutusu kayıpları, varsayım'],['Sürücü','L298N, ~2 V düşüm, PWM ≤ %50 (TT motor 6 V sınırı)','veri sayfası'],['Konum algılayıcı','10 kΩ pot, 270°, ±4° doğrusalsızlık, 0,25° gürültü','ucuz karbon pot, varsayım'],['Kalibrasyon','9 nokta (−90…90°, 22,5° arayla), ölçekten ±0,25° okuma','A3 açı ölçeği, R = 15 cm'],['Kontrol','PID 1 kHz, Kp 0,06/°, Ki 0,4, Kd 0,0012; hız 60°/s, ivme 150°/s²','ayar'],['Yazılım sınırı','±89° hedef kırpma, ±90,5° üzerinde geri çekme','tasarım'],['Röle','JQC-3F 12 V; çekme 10 ms, bırakma 5–12 ms (yalnız kilitlemeyi etkiler; acil stop beslemeyi doğrudan keser)','veri sayfası + bobin diyotu etkisi'],['Bara kondansatörü','220 µF (L298N kartı); harici 470 µF kaldırıldı','simülasyon bulgusu'],['Durdurma izleme','X hattı 10k/3,3k bölücü → PA1, eşik 6 V','tasarım']];
+const par=[['Motor','TT redüktörlü DC, 1:48, R = 7,5 Ω, Kₑ = 0,0055 V·s/rad','TT motor tipik değerleri'],['Yük ataleti','3,5·10⁻⁴ kg·m² (çıkış milinde)','rotor (yansıyan) + 18 cm çubuk'],['Sürtünme','Coulomb 0,04 N·m, statik 0,05 N·m','dişli kutusu kayıpları, varsayım'],['Sürücü','L298N, ~2 V düşüm, PWM ≤ %50 (TT motor 6 V sınırı)','veri sayfası'],['Konum algılayıcı','10 kΩ pot, 270°, ±4° doğrusalsızlık, 0,25° gürültü','ucuz karbon pot, varsayım'],['Kalibrasyon','9 nokta (−90…90°, 22,5° arayla), ölçekten ±0,25° okuma','A3 açı ölçeği, R = 15 cm'],['Kontrol','PID 1 kHz, Kp 0,06/°, Ki 0,4, Kd 0,0012; hız 60°/s, ivme 150°/s²','ayar'],['Yazılım sınırı','±89° hedef kırpma, ±90,5° üzerinde geri çekme','tasarım'],['Röle','JQC-3F 12 V; çekme 10 ms, bırakma 5–12 ms; ikinci kontak (ikinci röle) motor hattını bırakma anında açar','veri sayfası + bobin diyotu etkisi'],['Bara kondansatörü','220 µF (L298N kartı); harici 470 µF kaldırıldı','simülasyon bulgusu'],['Durdurma izleme','X hattı 10k/3,3k bölücü → PA1, eşik 6 V','tasarım']];
 $('par').innerHTML=par.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
 const arch=[['Aşama 1','Konu ve ölçülebilir başarı ölçütü','Çelikkubbe esinli tek eksen pan platformu; güvenlik alt sistemi seçildi.'],['Aşama 2','Proje önerisi','Kapsam, sıra ve ölçüm yöntemi (bağımsız referans: açı ölçeği, osiloskop).'],['Aşama 3','Benzer çalışmalar ve plan','Form gönderildi.'],['Aşama 4','Depo, hedef değerler, malzeme durumu','GitHub deposu ve README; 3 benzer çalışma; form gönderildi.'],['Aşama 5','Tasarım ve dijital ikiz','Sistem dijital ikiz ortamında modellendi; STM32 yazılımı, devre şeması ve bağlantı listesi hazırlandı; ölçütler test edildi.']];
 $('arch').innerHTML=arch.map(a=>`<li><div><b>${a[0]}</b></div><div><b>${a[1]}</b><br><span class="tag">${a[2]}</span></div></li>`).join('');
