@@ -1,4 +1,5 @@
 # Tek eksen pan platformu: TT motor + pot geri besleme + PID + yazılım sınırı + röleli acil durdurma
+# Son tasarım: 2. röle kontağı (veya 2. röle) motor hattını doğrudan keser (r2=True).
 # SİMÜLASYON - parametreler varsayımdır, ölçüm değildir.
 import numpy as np, json
 rng=np.random.default_rng(1)
@@ -80,12 +81,13 @@ for name in ['kalibrasyonsuz','9 noktali kalibrasyon']:
         errs.append(rep)
     res[name]=np.array(errs)
 # ---- 2) acil durdurma: 30 deneme, 60°/s seyirde
-def estop_trial(v,sw_alive=True,tr=None):
+def estop_trial(v,sw_alive=True,tr=None,r2=False):
     tr=tr if tr is not None else rng.uniform(0.005,0.012)
     s=Sim(-80,None,vmax=v); tpress=0.8+rng.uniform(0,0.3); st={}
     def ev(s):
         if s.t>=tpress and 'p' not in st: st['p']=s.th*R2D; s.sw_alive=sw_alive
         if s.t>=tpress and s.relay: s.relay=False   # NC acil stop X hattını anında keser
+        if r2 and s.t>=tpress+tr: s.en=False        # 2. röle kontağı bobin bırakınca motor hattını açar
         if s.t>tpress and 'cut' not in st and abs(s.i)<0.01: st['cut']=s.t-tpress; st['thc']=s.th*R2D
     L=s.run(80,tpress+1.5,ev)
     return st['cut']*1000, s.th*R2D-st['thc'], s.th*R2D-st['p'], L, tpress
@@ -100,12 +102,19 @@ viol=[];mx=[]; CALL=make_cal()
 for k in range(100):
     tg=rng.choice([-1,1])*rng.uniform(95,150); s=Sim(rng.uniform(-60,60),CALL); L=s.run(tg,4.0)
     peak=np.max(np.abs(L[:,1])); mx.append(peak-P['lim']); viol.append(peak>P['lim']+1.0)
+# ---- 2b) son tasarım: 2. röle kontağı ile, yazılım çökmüşken (30 deneme)
+Ehw2=[estop_trial(60,sw_alive=False,r2=True) for _ in range(30)]
+Ehw2_470=None
 out=dict(
  konum={n:dict(ort_mutlak=float(np.mean(np.abs(e))),maks=float(np.max(np.abs(e))),
         tekrar_std=float(np.mean(np.std(e,axis=1))),
         tekrar_aralik=float(np.mean(np.ptp(e,axis=1)))) for n,e in res.items()},
  acil_sw_ms=[float(np.min([e[0] for e in E])),float(np.mean([e[0] for e in E])),float(np.max([e[0] for e in E]))],
  acil_hw_ms=[float(np.min([e[0] for e in Ehw])),float(np.mean([e[0] for e in Ehw])),float(np.max([e[0] for e in Ehw]))],
+ acil_hw_ikinci_kontak_ms=[float(np.min([e[0] for e in Ehw2])),float(np.mean([e[0] for e in Ehw2])),float(np.max([e[0] for e in Ehw2])),int(np.sum([e[0]<=20 for e in Ehw2]))],
+ acil_hw_ikinci_kontak_kayma_maks=float(np.max([abs(e[1]) for e in Ehw2])),
+ acil_hw_ikinci_kontak_basistan_maks=float(np.max([abs(e[2]) for e in Ehw2])),
+ acil_hw_kontaksiz_20ms_icinde=int(np.sum([e[0]<=20 for e in Ehw])),
  acil_hw_470uF_ms=[float(np.min([e[0] for e in Ehw220])),float(np.mean([e[0] for e in Ehw220])),float(np.max([e[0] for e in Ehw220]))],
  kayma60_ort=float(np.mean([abs(e[1]) for e in E])),kayma60_maks=float(np.max([abs(e[1]) for e in E])),
  basistan_sonra_toplam=float(np.mean([abs(e[2]) for e in E])),
@@ -115,7 +124,10 @@ json.dump(out,open('sonuc.json','w'),indent=1,ensure_ascii=False); print(json.du
 np.save('res_nocal.npy',res['kalibrasyonsuz']); np.save('res_cal.npy',res['9 noktali kalibrasyon'])
 # grafik verileri
 _,Ls=settle(40,-40,make_cal()); np.save('step.npy',Ls)
-c,dr,tot,Le,tp=estop_trial(60,tr=0.008); np.save('estop.npy',Le); json.dump(dict(tp=tp,tr=0.008),open('estop_meta.json','w'))
+_st=rng.bit_generator.state
+c,dr,tot,Le,tp=estop_trial(60,sw_alive=False,tr=0.008); np.save('estop.npy',Le); json.dump(dict(tp=tp,tr=0.008),open('estop_meta.json','w'))
+rng.bit_generator.state=_st
+c,dr,tot,Le2,tp=estop_trial(60,sw_alive=False,tr=0.008,r2=True); np.save('estop2.npy',Le2)
 # ---- ham veri (CSV) ----
 import csv,os
 os.makedirs('veri',exist_ok=True)
@@ -124,8 +136,8 @@ with open('veri/konumlama.csv','w',newline='') as f:
     for i,tg in enumerate(targets):
         for r in range(3): w.writerow([f'{tg:.2f}',r+1,f"{res['kalibrasyonsuz'][i][r]:.3f}",f"{res['9 noktali kalibrasyon'][i][r]:.3f}"])
 with open('veri/acil_durdurma.csv','w',newline='') as f:
-    w=csv.writer(f);w.writerow(['deneme','hiz_deg_s','kesilme_ms_yazilim_calisiyor','kayma_deg','kesilme_ms_yazilim_cokmus'])
-    for k,(a,b) in enumerate(zip(E,Ehw)): w.writerow([k+1,60,f'{a[0]:.2f}',f'{abs(a[1]):.3f}',f'{b[0]:.2f}'])
+    w=csv.writer(f);w.writerow(['deneme','hiz_deg_s','kesilme_ms_yazilim_calisiyor','kayma_deg','kesilme_ms_yazilim_cokmus_ikinci_kontaksiz','kesilme_ms_yazilim_cokmus_ikinci_kontakli'])
+    for k,(a,b,c2) in enumerate(zip(E,Ehw,Ehw2)): w.writerow([k+1,60,f'{a[0]:.2f}',f'{abs(a[1]):.3f}',f'{b[0]:.2f}',f'{c2[0]:.2f}'])
 with open('veri/sinir.csv','w',newline='') as f:
     w=csv.writer(f);w.writerow(['komut','asma_deg_90_ustu','ihlal'])
     for k,(m,v) in enumerate(zip(mx,viol)): w.writerow([k+1,f'{m:.3f}',int(v)])

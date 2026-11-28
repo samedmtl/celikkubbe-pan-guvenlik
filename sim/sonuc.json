@@ -23,6 +23,15 @@
   24.70731010707566,
   37.91140894820455
  ],
+ "acil_hw_ikinci_kontak_ms": [
+  5.228235322953356,
+  8.808950838669663,
+  12.174275655958745,
+  30
+ ],
+ "acil_hw_ikinci_kontak_kayma_maks": 0.38617804028881153,
+ "acil_hw_ikinci_kontak_basistan_maks": 0.9642089117724524,
+ "acil_hw_kontaksiz_20ms_icinde": 6,
  "acil_hw_470uF_ms": [
   34.40634101157758,
   47.15491977596793,

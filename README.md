@@ -13,7 +13,7 @@ TEKNOFEST Çelikkubbe Hava Savunma Sistemleri yarışmasındaki nişan platformu
 
 Proje, STM32F407 tabanlı bir platformun yalnızca pan (yatay) ekseninde potansiyometre geri beslemeli konum kontrolünü ve bu eksene ait güvenlik alt sistemini kapsar. Güvenlik alt sistemi iki katmanlıdır:
 
-1. **Donanımsal acil durdurma:** NC acil stop butonu ve kendini tutan röle, motor sürücüsünün beslemesini fiziksel olarak keser. Güç, reset butonuna basılmadan geri gelmez. Yazılım çökse de çalışır.
+1. **Donanımsal acil durdurma:** NC acil stop butonu ve kendini tutan röle, motor sürücüsünün beslemesini fiziksel olarak keser; ikinci bir röle kontağı motor hattını da doğrudan ayırır. Güç, reset butonuna basılmadan geri gelmez. Yazılım çökse de çalışır.
 2. **Yazılım açı sınırı:** hedef açı ±89°'ye kırpılır, ±90,5° aşılırsa platform geri çekilir. Ayrıca yazılım, X hattını (röle çıkışı) PA1 üzerinden izler ve güç kesildiğinde PWM'i hemen kapatır. Güç geri geldiğinde sistem kendiliğinden hareket etmez, yeni komut bekler.
 
 Tilt ekseni, atış mekanizması ve görüntü işleme kapsam dışıdır. Sivil kullanım örneği: bir güvenlik kamerasının ya da çevre sensörünün yasak bir yöne dönmesini engelleyerek yönlendirilmesi.
@@ -29,8 +29,9 @@ Proje bir **dijital ikiz** üzerinde yürütülüyor: düzeneğin (puzzle kutusu
 | Açı hatası, ortalama mutlak (20 hedef × 3 tekrar) | ≤ 1,0° | 0,17° (9 noktalı kalibrasyonla), 3,3° (kalibrasyonsuz) |
 | Tekrarlanabilirlik (3 tekrarın aralığı, ortalama) | ≤ 0,5° | 0,29° |
 | Acil stop → motor akımı sıfır, yazılım çalışırken (30 deneme) | ≤ 20 ms, 30/30 | 0,2–1,2 ms, 30/30 |
-| Acil stop → motor akımı sıfır, yazılım çökmüşken (30 deneme) | ≤ 20 ms, 30/30 | 17–38 ms, hedef sağlanmadı |
-| Güç kesildikten sonra kayma (60°/s) | ≤ 2° | ort. 0,26°, maks 0,32° |
+| Acil stop → motor akımı sıfır, yazılım çökmüşken, ikinci röle kontağı ile (30 deneme) | ≤ 20 ms, 30/30 | 5,2–12,2 ms, 30/30 |
+| Aynı test, ikinci kontak olmadan (ilk tasarım, karşılaştırma) | ≤ 20 ms, 30/30 | 17–38 ms, 6/30 (hedef sağlanmadı) |
+| Güç kesildikten sonra kayma (60°/s) | ≤ 2° | ort. 0,26°, maks 0,32° (yazılım çökmüşken, ikinci kontakla maks 0,39°) |
 | Yazılım sınırı aşımı (100 komut, ±95…150°) | ≤ 1°, 0/100 ihlal | aşım yok, 0/100 |
 
 Ölçekteki sapma (s) açıya şöyle çevrilir:
@@ -43,7 +44,7 @@ $$\theta_{hata} = \frac{s}{R}\cdot\frac{180}{\pi}$$
 
 1. **Potansiyometre kalibrasyonu şart.** Ucuz karbon potansiyometrenin doğrusalsızlığı (modelde ±4°) kalibrasyonsuz hatayı 3,3°'ye çıkarıyor. Açı ölçeği üzerinde 9 noktada (22,5° arayla) alınan kalibrasyon tablosu hatayı 0,17°'ye indiriyor.
 2. **Acil stop beslemeyi doğrudan kesiyor.** NC buton X hattına seri bağlı olduğu için motor akımı basıştan ~1 ms içinde sıfırlanıyor. Röle bırakma süresi (5–12 ms) yalnızca kilitlemeyi etkiliyor.
-3. **Yazılım çökmüşse durma 20 ms'yi aşıyor.** Diyottan sonraki kondansatör (L298N kartındaki 220 µF) motoru bir süre daha besliyor. Harici 470 µF eklenince süre 34–61 ms'ye çıktığı için harici kondansatör devreden çıkarıldı. Önerilen iyileştirme: röle modülüne ikinci bir kontak eklemek (ya da ikinci röle kullanmak) ve motor hattını doğrudan kesmek.
+3. **Yazılım çökmüşse ilk tasarımda durma 20 ms'yi aşıyor; ikinci röle kontağı bunu çözüyor.** Diyottan sonraki kondansatör (L298N kartındaki 220 µF) motoru bir süre daha besliyor: ilk tasarımda süre 17–38 ms (6/30 deneme ≤ 20 ms), harici 470 µF ile 34–61 ms. Harici kondansatör bu yüzden devreden çıkarıldı. İkinci bir röle kontağı motor hattını bobin bırakınca doğrudan açınca süre 5,2–12,2 ms'ye indi (30/30). Bu süre büyük ölçüde rölenin bırakma süresine (5–12 ms) eşit, yani modelin bu değere dayandığı not edilmeli. Elde tek kontaklı röle modülü olduğu için ikinci kontak ikinci bir röle modülüyle sağlanır (bkz. [bağlantı listesi](docs/baglanti_listesi.md)).
 4. **Kayma hıza bağlı.** 120°/s'de kayma ~0,8°'ye çıkıyor. Platform hızı 60°/s ile sınırlandı.
 
 Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, röle süreleri) veri sayfalarından ve tipik değerlerden alındı. Parametre tablosu simülasyon sayfasında.
@@ -57,6 +58,7 @@ Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, rö
 | 10 kΩ lineer potansiyometre | Açı algılayıcı (3V–GND, orta bacak PA2) |
 | L298N motor sürücü | Motor sürme. PWM %50 ile sınırlı (TT motor 6 V) |
 | 12 V röle modülü (JQC-3F) | Kendini tutan acil durdurma rölesi |
+| 2. röle modülü (JQC-3F, aynı bobin hattı) | Motor hattını acil stop'ta doğrudan ayıran ikinci kontak |
 | 6 bacaklı buton (NC) + kırmızı buton (NO) | Acil stop + reset |
 | 1N5819 Schottky diyot | Motorun geri EMF'sinin röleyi tutmasını engeller |
 | 10 kΩ / 3,3 kΩ bölücü | X hattını (12 V) PA1 için ~3 V'a düşürür |
@@ -74,6 +76,7 @@ Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 | 10 kΩ lineer potansiyometre (2 adet) | Elimde |
 | L298N motor sürücü | Elimde |
 | 12 V röle modülü (JQC-3F) | Elimde |
+| 2. röle modülü (ikinci kontak için) | Dijital ikizde modellendi |
 | 6 bacaklı buton (acil stop), kırmızı panel buton (reset), yedek buton | Elimde |
 | 1N5819 diyot, 10 kΩ / 3,3 kΩ / 1 kΩ direnç, 100 nF ve 470 µF kondansatör, LED | Elimde |
 | Breadboard, jumper kablolar, zil teli, DC jak | Elimde |
@@ -167,6 +170,7 @@ Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler 
 | Yazılım + uç anahtarı (iki katmanlı sınır) | Yazılım sınırı + X hattı izleme | Kurulumun sadeleştirilmesi; uç anahtarları yedekte, ileride eklenebilir |
 | R = 300 mm açı ölçeği | R = 150 mm, A3 | Kapak boyutu (34 × 26 cm) |
 | Harici 470 µF kondansatör | Kaldırıldı | Dijital ikizde yazılımsız durma süresini uzattığı görüldü |
+| Tek röle kontağı | + İkinci röle kontağı (motor hattı) | Yazılım çökmüşken durma süresi 17–38 ms'den 5,2–12,2 ms'ye indi |
 
 ## Durum ve sıradaki adımlar
 
@@ -176,4 +180,4 @@ Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler 
 - [x] Malzemeler ve çalışma ortamı
 - [x] Dijital ikiz ve simülasyonla doğrulama
 - [x] STM32 yazılımı (PID, kalibrasyon, sınır, X hattı izleme)
-- [ ] Rapor ve sunum
+- [x] Rapor, sunum ve poster

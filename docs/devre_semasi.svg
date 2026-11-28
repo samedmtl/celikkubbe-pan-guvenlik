@@ -12,14 +12,15 @@
  <path class="w" id="wXd" d="M440 50 H520"/>
  <polygon points="520,38 520,62 544,50" fill="#17191c"/><line x1="546" y1="36" x2="546" y2="64" stroke="#17191c" stroke-width="3"/><text x="533" y="84" text-anchor="middle">1N5819</text>
  <path class="w" id="wVM" d="M548 50 H640 M600 50 V110"/>
- <line x1="586" y1="112" x2="614" y2="112" stroke="#17191c" stroke-width="3"/><line x1="586" y1="120" x2="614" y2="120" stroke="#17191c" stroke-width="3"/><text x="622" y="122">220 µF</text>
+ <line x1="586" y1="112" x2="614" y2="112" stroke="#17191c" stroke-width="3"/><line x1="586" y1="120" x2="614" y2="120" stroke="#17191c" stroke-width="3"/><text x="594" y="132" text-anchor="end">220 µF</text>
  <rect class="blk" x="640" y="24" width="140" height="120" rx="6"/><text x="710" y="78" text-anchor="middle" style="font-weight:600">L298N</text><text x="710" y="98" text-anchor="middle">sürücü</text>
- <path class="w" id="wM" d="M780 60 H850 M780 110 H850 M850 60 V70 M850 110 V100"/>
+ <path class="w" id="wM" d="M780 60 H800 M830 60 H850 M780 110 H850 M850 60 V70 M850 110 V100"/>
+ <circle cx="800" cy="60" r="4" fill="#17191c"/><circle cx="830" cy="60" r="4" fill="#17191c"/><line x1="800" y1="60" x2="830" y2="60" stroke="#17191c" stroke-width="3"/><text x="815" y="40" text-anchor="middle">2. kontak</text><text x="815" y="52" text-anchor="middle" style="font-size:10px">(motor hattı)</text>
  <circle cx="850" cy="85" r="18" class="blk"/><text x="850" y="90" text-anchor="middle" style="font-weight:600">M</text><text x="880" y="90">TT motor</text>
  <path class="w" id="wDiv" d="M440 180 H380 M380 180 V196 M380 246 V262 M380 312 V330"/>
  <rect class="blk" x="370" y="196" width="20" height="50"/><text x="362" y="226" text-anchor="end">10 k</text>
  <rect class="blk" x="370" y="262" width="20" height="50"/><text x="362" y="292" text-anchor="end">3,3 k</text>
- <path class="sig" d="M380 254 H560 V320"/><text x="470" y="248">PA1 (≈3 V)</text>
+ <path class="sig" d="M380 254 H560 V320"/><text x="566" y="298">PA1 (≈3 V)</text>
  <rect class="blk" x="560" y="320" width="200" height="76" rx="6"/><text x="660" y="352" text-anchor="middle" style="font-weight:600">STM32F407</text><text x="660" y="372" text-anchor="middle">PID · 1 kHz</text>
  <path class="sig" d="M690 320 V144 M720 320 V144 M750 320 V144"/><text x="696" y="200">ENA</text><text x="726" y="230">IN1</text><text x="756" y="260">IN2</text>
  <rect class="blk" x="830" y="190" width="40" height="70" rx="4"/><text x="850" y="230" text-anchor="middle">pot</text><line x1="850" y1="103" x2="850" y2="190" stroke="#17191c" stroke-width="1.5" stroke-dasharray="2 4"/>
