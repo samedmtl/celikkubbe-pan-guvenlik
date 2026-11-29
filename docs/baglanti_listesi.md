@@ -20,7 +20,7 @@ Breadboard'da kullanılan hatlar: kırmızı **(+) hat** = 12 V (acil stop'tan �
 
 ## İkinci röle (motor hattını kesen kontak)
 
-Acil stop'ta yazılımdan bağımsız durma süresini 20 ms'nin altına indirmek için motor hattına ikinci bir röle kontağı seri girer. Elde tek kontaklı (JQC-3F, 1 değiştirmeli) röle modülü olduğu için ikinci kontak, ikinci bir röle modülüyle sağlanır.
+Acil stop'ta yazılımdan bağımsız durma süresini 20 ms'nin altına indirmek için motor hattına ikinci bir röle kontağı seri girer. Tek kontaklı (JQC-3F, 1 değiştirmeli) röle modülü olduğu için ikinci kontak, ikinci bir röle modülüyle sağlanır.
 
 | Nereden | Nereye | Not |
 |---|---|---|

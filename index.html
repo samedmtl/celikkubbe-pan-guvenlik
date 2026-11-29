@@ -310,6 +310,11 @@ function init3D(){if(!window.THREE){stage.insertAdjacentHTML('beforeend','<p sty
  const rl=pcb(RX,RZ,5,2.6,0x1d5fd0,.4,rt);box(1.9,1.6,1.5,0x2a6fe0,RX-.2,.56+.8,RZ,{r:.4});{const t=tex(1.9,1.5,100,'#2a6fe0',(g)=>{g.font='600 20px IBM Plex Sans';g.fillText('JQC-3F',20,40);g.font='17px IBM Plex Sans';g.fillText('12VDC-SL-C',20,80);g.fillText('10A 250VAC',20,115)});const p=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.5),new THREE.MeshStandardMaterial({map:t}));p.rotation.x=-Math.PI/2;p.position.set(RX-.2,2.17,RZ);scene.add(p)}
  const rT=terminal([rl(.45,.45),rl(.45,1.3),rl(.45,2.15)],V(-1,0,0));/* NO, COM, NC */
  const rH=[rl(4.75,.8),rl(4.75,1.3),rl(4.75,1.8)];header(rH);relayLed=cyl(.12,.2,0x330000,RX+1.4,.66,RZ-.7,{e:0});cyl(.12,.2,0x003300,RX+1.4,.66,RZ+.7,{e:0x0a8a2a});
+ /* 2. röle modülü (motor hattı kontağı) */
+ const RZ2=-6.6,rt2=tex(5,2.6,100,'#1d5fd0',(g,s)=>{g.font='600 22px IBM Plex Sans';g.fillText('2 RÖLE MODÜLÜ 12V',150,240);g.font='20px IBM Plex Sans';g.fillText('NO',105,45);g.fillText('COM',105,130);g.fillText('NC',105,215);g.fillText('VCC',395,80);g.fillText('GND',395,130);g.fillText('IN',395,180)});
+ const rl2=pcb(RX,RZ2,5,2.6,0x1d5fd0,.4,rt2);box(1.9,1.6,1.5,0x2a6fe0,RX-.2,.56+.8,RZ2,{r:.4});{const t=tex(1.9,1.5,100,'#2a6fe0',(g)=>{g.font='600 20px IBM Plex Sans';g.fillText('JQC-3F',20,40);g.font='17px IBM Plex Sans';g.fillText('12VDC-SL-C',20,80);g.fillText('10A 250VAC',20,115)});const p=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.5),new THREE.MeshStandardMaterial({map:t}));p.rotation.x=-Math.PI/2;p.position.set(RX-.2,2.17,RZ2);scene.add(p)}
+ const rT2=terminal([rl2(.45,.45),rl2(.45,1.3),rl2(.45,2.15)],V(-1,0,0));/* NO, COM, NC */
+ const rH2=[rl2(4.75,.8),rl2(4.75,1.3),rl2(4.75,1.8)];header(rH2);cyl(.12,.2,0x330000,RX+1.4,.66,RZ2-.7,{e:0});cyl(.12,.2,0x003300,RX+1.4,.66,RZ2+.7,{e:0x0a8a2a});
  /* L298N */
  const LX=36.6,LZ=-2.8,lt=tex(4.4,4.4,100,'#c8261c',(g,s)=>{g.font='600 24px IBM Plex Sans';g.fillText('L298N',150,250);g.font='17px IBM Plex Sans';g.fillText('OUT1',48,115);g.fillText('OUT2',48,205);g.fillText('OUT3',340,115);g.fillText('OUT4',340,205);g.fillText('+12V',60,330);g.fillText('GND',130,330);g.fillText('+5V',200,330);
   ['ENA','IN1','IN2','IN3','IN4','ENB'].forEach((t,i)=>{g.save();g.translate(300+i*25.4,300);g.rotate(-Math.PI/2);g.fillText(t,0,0);g.restore()})});
@@ -345,7 +350,9 @@ function init3D(){if(!window.THREE){stage.insertAdjacentHTML('beforeend','<p sty
  jumper(H(lH[0]),S('PE9'),0x8a3fd1,[[LX+.4,2.8,LZ+5],[32.5,2.6,11],[outer[pidx.PE9].x,2,15]]);
  jumper(H(lH[1]),S('PE10'),0x1a6fd0,[[LX+.7,3.2,LZ+5.2],[33.2,2.9,11.3],[outer[pidx.PE10].x,2.2,15]]);
  jumper(H(lH[2]),S('PE11'),0x9aa0a6,[[LX+1,3.6,LZ+5.4],[34,3.2,11.6],[outer[pidx.PE11].x,2.4,15]]);
- jumper(lOut[0],{p:V(-7.7,3.6,10),dir:V(-1,0,0)},0xd3301f,[[30,2.4,-1.5],[22,3,-4],[14,2.6,13.5],[2,2.2,13.6],[-9,2.6,11.5]]);/* OUT1 → motor */
+ jumper(lOut[0],rT2[1],0xd3301f,[[32,2.4,-3],[27,2.6,-5.2]]);/* OUT1 → 2. röle COM */
+ jumper(rT2[0],{p:V(-7.7,3.6,10),dir:V(-1,0,0)},0xd3301f,[[19,2.6,-5],[14,2.8,3],[14,2.6,13.5],[2,2.2,13.6],[-9,2.6,11.5]]);/* 2. röle NO → motor */
+ jumper(H(rH2[0]),bb(20,'b'),0xd3301f);jumper(H(rH2[1]),bb(18,'-'),0x111111);jumper(H(rH2[2]),bb(20,'d'),0xe57b1e);/* 2. röle VCC, GND, IN */
  jumper(lOut[1],{p:V(-7.7,2.8,10),dir:V(-1,0,0)},0x111111,[[30,2.1,-.8],[22,2.7,-3.2],[14,2.2,13.9],[2,1.9,14],[-9,2.2,10.8]]);/* OUT2 → motor */
  [[-.5,'3V',0xd3301f],[0,'PA2',0xe7b400],[.5,null,0x111111]].forEach(([d,k,c])=>jumper({p:V(d,.4,11.6),dir:V(0,0,1)},k?S(k):H(inner[0]),c,[[d,.6,14],[10+d,1,16.5],[20,1.6,15.5]]));
  const VW={g:[[20,52,62],[11,1,4]],e:[[31,19,23],[31,1,5]],p:[[0,34,34],[0,4,2]]};$('views').addEventListener('click',e=>{const v=VW[e.target.dataset.v];if(!v)return;cam.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update()});

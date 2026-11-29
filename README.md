@@ -49,7 +49,7 @@ $$\theta_{hata} = \frac{s}{R}\cdot\frac{180}{\pi}$$
 
 Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, röle süreleri) veri sayfalarından ve tipik değerlerden alındı. Parametre tablosu simülasyon sayfasında.
 
-## Donanım
+## Tasarlanan düzenek (dijital ikizde modellendi)
 
 | Parça | Görevi |
 |---|---|
@@ -67,31 +67,6 @@ Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, rö
 
 Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 
-## Malzeme durumu
-
-| Malzeme | Durum |
-|---|---|
-| STM32F407G-DISC1 + mini-USB kablo | Elimde |
-| Çift milli TT redüktörlü motor | Elimde |
-| 10 kΩ lineer potansiyometre (2 adet) | Elimde |
-| L298N motor sürücü | Elimde |
-| 12 V röle modülü (JQC-3F) | Elimde |
-| 2. röle modülü (ikinci kontak için) | Dijital ikizde modellendi |
-| 6 bacaklı buton (acil stop), kırmızı panel buton (reset), yedek buton | Elimde |
-| 1N5819 diyot, 10 kΩ / 3,3 kΩ / 1 kΩ direnç, 100 nF ve 470 µF kondansatör, LED | Elimde |
-| Breadboard, jumper kablolar, zil teli, DC jak | Elimde |
-| 12 V adaptör | Elimde |
-| Makaralı mikro switch (3 adet) | Elimde (yedekte, şu an kullanılmıyor) |
-| Puzzle kutusu (mekanik gövde) | Elimde |
-| A3 açı ölçeği (PDF, docs/aci_olcegi_A3.pdf) | Hazır |
-| Osiloskop | Yok (bölüm laboratuvarında kullanılacak) |
-| Enkoderli 25GA-370 motor, TB6612FNG | Yok (yerelde bulunamadı; yerlerine TT motor + potansiyometre ve L298N) |
-
-<p>
-<img src="docs/foto/kurulum_genel.jpg" width="48%" alt="Kurulumun genel görünümü">
-<img src="docs/foto/motor_potansiyometre.jpg" width="48%" alt="Kapağın altında motor ve potansiyometre">
-</p>
-
 ## Depo içeriği
 
 | Yol | İçerik |
@@ -102,7 +77,7 @@ Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 | `sim/veri/*.csv` | Ham deneme verileri: konumlama (60), acil durdurma (30), sınır (100) |
 | `firmware/pan_kontrol/pan_kontrol.ino` | STM32F407 yazılımı: 1 kHz PID, 9 noktaya kadar kalibrasyon, ±89° yazılım sınırı, X hattı izleme, seri komutlar ve CSV kaydı |
 | `docs/devre_semasi.svg` | Acil durdurma ve sürücü devre şeması |
-| `docs/` | Açı ölçeği, sonuç grafiği, bağlantı listesi, kurulum fotoğrafları |
+| `docs/` | Açı ölçeği, sonuç grafiği, devre şeması, bağlantı listesi |
 
 Simülasyonu yeniden çalıştırmak için: `python3 sim/sim.py && python3 sim/plot.py` (numpy, matplotlib).
 
@@ -135,10 +110,10 @@ Arama: *position control emergency stop safety embedded* (Science AI Research Ga
 | Çalışma | Yıl | Yayın | Konu | Bildirilen ölçüt / değer | Bu projeye yakınlığı |
 |---|---|---|---|---|---|
 | HALO: Fault-Tolerant Safety Architecture for High-Speed Autonomous Racing | 2026 | ACM Trans. on Cyber-Physical Systems | Otonom yarış aracında hataya dayanıklı güvenlik mimarisi | EKF konum kestirimi 100 Hz, GNSS 20 Hz | En yakın: güvenlik mimarisini kontrol sisteminden ayırıyor |
-| An Intelligent In-Cabin Health Monitoring and Automated Emergency Response System Using Real-Time Data Analysis | 2026 | IJRASET | Sürücü sağlığına göre otomatik acil müdahale (ESP32) | Hız düşürme motor sürücüsüyle; ___ | Acil durdurma eylemi var, durma süresi ölçülmemiş |
+| An Intelligent In-Cabin Health Monitoring and Automated Emergency Response System Using Real-Time Data Analysis | 2026 | IJRASET | Sürücü sağlığına göre otomatik acil müdahale (ESP32) | Hız düşürme motor sürücüsüyle | Acil durdurma eylemi var, durma süresi ölçülmemiş |
 | Edge-based danger detection system using phrase recognition on STM32 microcontroller with FreeRTOS and GSM communication | 2026 | Discover Electronics | STM32 üzerinde yerel tehlike algılama | Doğruluk %73,3, ret oranı %96,7, güç 0,708 W | Aynı mikrodenetleyici ailesi; algılamadan eyleme gecikme ölçülmemiş |
 | A Multi-Controller Embedded Intelligent Crane System with Integrated Fire Safety for Light-Load Material Handling | 2026 | Sensors | Gömülü vinç sistemi + yangın güvenliği | Verim artışı %29,6, alarm ve söndürme (30 ± 5) s | Konum/hareket kontrolü + güvenlik modülü birlikte |
-| Smart Emergency Helmet for Accident Detection and Alert System Using GPS and GSM | 2026 | IJRASET | Kaza algılama ve uyarı | Eşik tabanlı tetikleme; ___ | Güvenlik tetiklemesi, kontrol döngüsü yok |
+| Smart Emergency Helmet for Accident Detection and Alert System Using GPS and GSM | 2026 | IJRASET | Kaza algılama ve uyarı | Eşik tabanlı tetikleme | Güvenlik tetiklemesi, kontrol döngüsü yok |
 
 Tablodaki diğer üç çalışma (sürücü performansı değerlendirme, kadın güvenliği uyarı sistemi, tünel boşluk tespiti) yalnızca algılama/uyarı odaklı olduğu için karşılaştırmaya alınmadı.
 
@@ -152,19 +127,19 @@ Tablodaki diğer üç çalışma (sürücü performansı değerlendirme, kadın 
 
 **Literatür özeti:** Science AI taramasında bulunan sekiz çalışma, gömülü güvenlik sistemlerini çoğunlukla algılama ve uyarı tarafından ele alıyor; güvenli durdurma eylemi, çalışmaların çoğunda doğrulanmamış basit bir aktüatör komutu olarak kalıyor. Bu projeye en yakın çalışma, güvenlik mimarisini kontrol sisteminden ayıran HALO (2026), ancak otonom yarış aracı gibi büyük ölçekli bir platformda. STM32 üzerinde tehlike algılayan çalışma (2026) doğruluk ve güç tüketimini ölçerken algılamadan eyleme geçen gecikmeyi ölçmüyor; vinç çalışması (2026) ise yangın güvenliği için (30 ± 5) s'lik bir müdahale süresi bildiriyor. Çalışmaların hiçbiri, yazılım çöktüğünde bile çalışan donanımsal bir durdurmanın gecikmesini ve sonrasındaki kaymayı tekrarlı denemelerle ölçmüyor. Bu proje, tek eksenli konum kontrolünü yazılımdan bağımsız bir acil durdurma zinciriyle birleştirip durma süresini, kaymayı ve sınır aşımını tanımlı deneme sayılarıyla ölçerek bu boşluğa katkı sunuyor.
 
-Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler ___):
+Kaynaklar:
 
-- ___, *HALO: Fault-Tolerant Safety Architecture For High-Speed Autonomous Racing*, ACM Transactions on Cyber-Physical Systems, 2026.
-- ___, *An Intelligent In-Cabin Health Monitoring and Automated Emergency Response System Using Real-Time Data Analysis*, International Journal for Research in Applied Science and Engineering Technology, 2026.
-- ___, *Edge-based danger detection system using phrase recognition on STM32 microcontroller with FreeRTOS and GSM communication*, Discover Electronics, 2026.
-- ___, *A Multi-Controller Embedded Intelligent Crane System with Integrated Fire Safety for Light-Load Material Handling*, Sensors, 2026.
-- ___, *Smart Emergency Helmet for Accident Detection and Alert System Using GPS and GSM*, International Journal for Research in Applied Science and Engineering Technology, 2026.
+- Harder, A., Kulkarni, A., Behl, M., *HALO: Fault-Tolerant Safety Architecture For High-Speed Autonomous Racing*, ACM Transactions on Cyber-Physical Systems, 2026.
+- Borule, S., Borse, P., Godbole, V., Lokhande, G., Waje, K., Kuchekar, N., *An Intelligent In-Cabin Health Monitoring and Automated Emergency Response System Using Real-Time Data Analysis*, International Journal for Research in Applied Science and Engineering Technology, 2026.
+- Rou, H. Y., Nugroho, H., *Edge-based danger detection system using phrase recognition on STM32 microcontroller with FreeRTOS and GSM communication*, Discover Electronics, 2026.
+- Huang, Z., Song, J., Shi, Y., Zhang, H., Wang, C., Chen, P., Shuai, C., *A Multi-Controller Embedded Intelligent Crane System with Integrated Fire Safety for Light-Load Material Handling*, Sensors, 2026.
+- Wanjale, S., Awad, A., Vikhankar, S., Chippalkatti, P., *Smart Emergency Helmet for Accident Detection and Alert System Using GPS and GSM*, International Journal for Research in Applied Science and Engineering Technology, 2026.
 
 ## Tasarım değişiklikleri (Aşama 4'ten bu yana)
 
 | Önce | Şimdi | Neden |
 |---|---|---|
-| ESP32 | STM32F407G-DISC1 | Elde vardı; donanımsal zamanlayıcılar ve kesin zamanlı kontrol döngüsü |
+| ESP32 | STM32F407G-DISC1 | donanımsal zamanlayıcılar ve kesin zamanlı kontrol döngüsü |
 | 25GA-370 enkoderli motor | Çift milli TT motor + 10 kΩ potansiyometre | Enkoderli motor yerelde bulunamadı; potansiyometre mutlak açı veriyor |
 | TB6612FNG | L298N | Yerelde bulunabilirlik |
 | Yazılım + uç anahtarı (iki katmanlı sınır) | Yazılım sınırı + X hattı izleme | Kurulumun sadeleştirilmesi; uç anahtarları yedekte, ileride eklenebilir |
@@ -177,7 +152,6 @@ Kaynaklar (yazar bilgileri Science AI tablosunda kısaltılmış; tam künyeler 
 - [x] Konu, kapsam ve ölçütler
 - [x] Benzer çalışmalar
 - [x] Tasarım: devre, mekanik düzenek, bağlantı listesi
-- [x] Malzemeler ve çalışma ortamı
 - [x] Dijital ikiz ve simülasyonla doğrulama
 - [x] STM32 yazılımı (PID, kalibrasyon, sınır, X hattı izleme)
 - [x] Rapor, sunum ve poster
