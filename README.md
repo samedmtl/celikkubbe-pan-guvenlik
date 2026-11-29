@@ -154,4 +154,4 @@ Kaynaklar:
 - [x] Tasarım: devre, mekanik düzenek, bağlantı listesi
 - [x] Dijital ikiz ve simülasyonla doğrulama
 - [x] STM32 yazılımı (PID, kalibrasyon, sınır, X hattı izleme)
-- [x] Rapor, sunum ve poster
+- [x] Rapor ([PDF](docs/Celikkubbe_Pan_Ekseni_Bitirme_Raporu.pdf)), sunum ve poster
