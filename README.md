@@ -1,7 +1,7 @@
 # Çelikkubbe Pan Ekseni: Konum Kontrolü ve Güvenlik Alt Sistemi
 
 KKÜ Elektrik-Elektronik Mühendisliği, Bitirme Projesi 2026-27 Güz
-Nurullah Samed Mutlu · Danışman: Arş. Gör. Dr. Meral Kılıçarslan Ouach
+Nurullah Samed Mutlu · Danışman: Prof. Dr. Tolga Eren
 
 **Dijital ikiz (simülasyon sayfası):** https://samedmtl.github.io/celikkubbe-pan-guvenlik/
 
