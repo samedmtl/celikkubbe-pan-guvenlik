@@ -81,6 +81,28 @@ Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, rö
 
 Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 
+## Kurulum
+
+Gereken: Python 3.10 veya üstü, `numpy` ve `matplotlib` (temiz bir kopyada Python 3.13, numpy 2.5.3, matplotlib 3.11.2 ile denendi). Donanım gerekmez.
+
+```bash
+git clone https://github.com/samedmtl/celikkubbe-pan-guvenlik
+cd celikkubbe-pan-guvenlik/sim
+pip install numpy matplotlib
+python3 sim.py      # testleri koşturur (yaklaşık 30 sn), sonuc.json ve veri/*.csv üretir
+python3 plot.py     # grafikleri üretir (simulasyon_sonuclari.png)
+```
+
+3B dijital ikiz için kurulum gerekmez: [samedmtl.github.io/celikkubbe-pan-guvenlik](https://samedmtl.github.io/celikkubbe-pan-guvenlik) sayfasını tarayıcıda açın.
+
+## İlk çıktı
+
+`python3 sim.py` bittiğinde `sonuc.json` içinde şu değerler görülmelidir (rastgele tohum sabit olduğu için aynı çıkar):
+
+- Stop sonrası kayma, 60°/s: ortalama 0,26°, en çok 0,32°
+- Yazılım sınırı ihlali: 0 / 100
+- Kalibrasyonlu açı hatası 0,17°, acil durdurma süreleri `veri/acil_durdurma.csv` içinde
+
 ## Depo içeriği
 
 | Yol | İçerik |
@@ -93,7 +115,7 @@ Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 | `docs/devre_semasi.svg` | Acil durdurma ve sürücü devre şeması |
 | `docs/` | Açı ölçeği, sonuç grafiği, devre şeması, bağlantı listesi |
 
-Simülasyonu yeniden çalıştırmak için: `python3 sim/sim.py && python3 sim/plot.py` (numpy, matplotlib).
+Ayrıntılar için aşağıdaki Kurulum bölümüne bakın.
 
 ## STM32 yazılımı
 
