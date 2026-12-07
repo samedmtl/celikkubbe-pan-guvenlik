@@ -81,6 +81,16 @@ Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, rö
 
 Bağlantıların tamamı: [docs/baglanti_listesi.md](docs/baglanti_listesi.md)
 
+## İlk çalışan sürüm
+
+Uçtan uca akış dijital ikizde çalışıyor: hedef açı komutu → ±89° kırpma ve hız/ivme profili → 1 kHz PID → L298N ve motor modeli → potansiyometre modeli (±4° doğrusalsızlık, 0,25° gürültü) → filtre ve dokuz noktalı kalibrasyon → açı. Acil durdurma zinciri (NC buton, kendini tutan röle, X hattı) aynı modelin içinde çalışıyor. Kod: `sim/sim.py` (Python) ve `index.html` (3B ikiz); ham çıktılar `sim/veri/`, grafik `docs/simulasyon_sonuclari.png`, ekran görüntüsü `docs/ikiz_3b.png`.
+
+![3B dijital ikiz](docs/ikiz_3b.png)
+
+İlk sonuçlar: ortalama mutlak açı hatası 0,17° (hedef ≤ 1,0°), tekrarlanabilirlik 0,29° (≤ 0,5°), yazılım çalışırken acil stop 0,2–1,2 ms (≤ 20 ms), yazılım sınırı ihlali 0/100.
+
+Bilinen sorunlar: ilk tasarımda yazılım çökmüşken acil stop 17–38 ms çıktı ve 20 ms hedefini sağlamadı (30 denemede 6'sı); ikinci röle kontağı eklenince 5,2–12,2 ms oldu. Bu süre rölenin veri sayfasındaki bırakma süresine dayanır. Dişli boşluğu ve kontak sıçraması modellenmedi.
+
 ## Kurulum
 
 Gereken: Python 3.10 veya üstü, `numpy` ve `matplotlib` (temiz bir kopyada Python 3.13, numpy 2.5.3, matplotlib 3.11.2 ile denendi). Donanım gerekmez.
