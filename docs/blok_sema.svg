@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" font-family="Arial" font-size="15">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1F3A5F"/></marker>
+<marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#C0392B"/></marker></defs>
+<g stroke="#1F3A5F" stroke-width="2" fill="#E3E9F2">
+<rect x="20" y="40" width="170" height="70"/><rect x="250" y="40" width="190" height="70"/><rect x="500" y="40" width="170" height="70"/><rect x="730" y="40" width="210" height="70"/>
+<rect x="730" y="200" width="210" height="70"/><rect x="20" y="200" width="170" height="70"/>
+<rect x="250" y="320" width="420" height="70" fill="#F8E3E0" stroke="#C0392B"/></g>
+<g text-anchor="middle" fill="#1a1a1a">
+<text x="105" y="68" font-weight="bold">1. Hedef açı</text><text x="105" y="90">komut (±89° kırpma)</text>
+<text x="345" y="68" font-weight="bold">2. STM32F407</text><text x="345" y="90">PID + profil + filtre (1 kHz)</text>
+<text x="585" y="68" font-weight="bold">3. L298N sürücü</text><text x="585" y="90">PWM ≤ %50, yön</text>
+<text x="835" y="68" font-weight="bold">4. TT motor + ibre</text><text x="835" y="90">pan ekseni (1:48)</text>
+<text x="835" y="228" font-weight="bold">5. Potansiyometre</text><text x="835" y="250">açı geri beslemesi (PA2)</text>
+<text x="105" y="228" font-weight="bold">6. Kalibrasyon</text><text x="105" y="250">9 nokta → açı (°)</text>
+<text x="460" y="348" font-weight="bold" fill="#C0392B">7. Donanımsal acil durdurma (yazılımdan bağımsız)</text>
+<text x="460" y="372">NC buton → kendini tutan röle → X hattı → L298N + 2. röle → motor</text></g>
+<g stroke="#1F3A5F" stroke-width="2" fill="none" marker-end="url(#a)">
+<path d="M190,75 H250"/><path d="M440,75 H500"/><path d="M670,75 H730"/><path d="M835,110 V200"/><path d="M730,235 H190"/><path d="M105,200 V150 H345 V110"/></g>
+<g stroke="#C0392B" stroke-width="2.5" fill="none" marker-end="url(#r)"><path d="M460,320 V150 H585 V110"/><path d="M670,355 H880 V110" /></g>
+<text x="590" y="200" fill="#C0392B" font-size="13">X hattı (12 V) → PA1 izleme</text>
+</svg>

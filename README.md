@@ -49,6 +49,20 @@ $$\theta_{hata} = \frac{s}{R}\cdot\frac{180}{\pi}$$
 
 Model parametreleri (motor, sürtünme, potansiyometre doğrusalsızlığı, röle süreleri) veri sayfalarından ve tipik değerlerden alındı. Parametre tablosu simülasyon sayfasında.
 
+## Blok şema
+
+![Blok şema](docs/blok_sema.svg)
+
+| Blok | Girdi | İşlem | Çıktı |
+|---|---|---|---|
+| 1. Hedef açı | Kullanıcı komutu | ±89° kırpma, 60°/s hız ve 150°/s² ivme profili | Referans açı |
+| 2. STM32F407 | Referans, süzülmüş açı, X hattı | 1 kHz PID + sürtünme ileri beslemesi | PWM ve yön |
+| 3. L298N sürücü | PWM, yön, 12 V (X hattı) | Motoru sürme (PWM ≤ %50) | Motor gerilimi |
+| 4. TT motor + ibre | Motor gerilimi | Pan ekseni döndürme (1:48) | İbre açısı |
+| 5. Potansiyometre | Alt mil dönüşü | Gerilim bölme | ADC gerilimi (PA2) |
+| 6. Kalibrasyon | ADC değeri | Dokuz noktalı tablo, filtre | Açı (°) |
+| 7. Acil durdurma | Buton (NC), reset | Kendini tutan röle, 2. röle kontağı | X hattı ve motor hattı kesilir |
+
 ## Tasarlanan düzenek (dijital ikizde modellendi)
 
 | Parça | Görevi |
