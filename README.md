@@ -40,6 +40,23 @@ $$\theta_{hata} = \frac{s}{R}\cdot\frac{180}{\pi}$$
 
 ![Simülasyon sonuçları](docs/simulasyon_sonuclari.png)
 
+### Ölçüm planı ve istatistikler
+
+Plan: 20 hedef (−80…+80°) × 3 tekrar = 60 konumlama; 30 + 30 + 30 acil durdurma (60°/s, rastgele an; yazılım çalışırken, yazılım çökmüşken ikinci kontaksız ve kontaklı); 100 sınır komutu (±95…150°). Ham veri: `sim/veri/konumlama.csv`, `acil_durdurma.csv`, `sinir.csv`. Aşağıdaki değerler bu dosyalardan hesaplanmıştır (n = deneme sayısı).
+
+| Ölçüt | n | Ortalama | Standart sapma | En az | En çok | Hedef |
+|---|---|---|---|---|---|---|
+| Mutlak açı hatası, kalibrasyonlu (°) | 60 | 0,17 | 0,11 | 0,00 | 0,41 | ≤ 1,0 |
+| Mutlak açı hatası, kalibrasyonsuz (°) | 60 | 3,32 | 0,27 | 2,65 | 3,94 | (karşılaştırma) |
+| Tekrarlanabilirlik: hedef başına 3 tekrarın aralığı (°) | 20 | 0,29 | 0,13 | 0,13 | 0,71 | ortalama ≤ 0,5 |
+| Kesilme süresi, yazılım çalışırken (ms) | 30 | 0,70 | 0,28 | 0,21 | 1,19 | ≤ 20 (30/30) |
+| Kesilme süresi, yazılım çökmüş, 2. kontaksız (ms) | 30 | 24,71 | 4,72 | 17,32 | 37,91 | ≤ 20 (6/30) |
+| Kesilme süresi, yazılım çökmüş, 2. kontaklı (ms) | 30 | 8,81 | 2,06 | 5,23 | 12,17 | ≤ 20 (30/30) |
+| Durma sonrası kayma, 60°/s (°) | 30 | 0,26 | 0,04 | 0,19 | 0,32 | ≤ 2 |
+| 90° üstü aşım (°, negatif = sınırın altında) | 100 | −1,12 | 0,05 | −1,20 | −0,99 | ≤ 1, 0/100 ihlal |
+
+Yorum: Kalibrasyon hatayı 3,3°'den 0,17°'ye indirir; ortalama tekrarlanabilirlik hedefin altındadır, ancak tek bir hedefte 3 tekrarın aralığı 0,71°'ye çıkmıştır. Yazılım çalışırken durdurma hedefin çok altındadır. Yazılım çökmüşken yalnız besleme kesmek yetmez (ortalama 24,7 ms, hedef yalnız 6/30'da sağlandı); ikinci röle kontağıyla ortalama 8,8 ms ve 30/30 sağlanır. Bu son sonuç, modeldeki röle bırakma süresi varsayımına (5–12 ms) dayanır. Sonuçlar simülasyondandır.
+
 ### Dijital ikizden çıkan tasarım bulguları
 
 1. **Potansiyometre kalibrasyonu şart.** Ucuz karbon potansiyometrenin doğrusalsızlığı (modelde ±4°) kalibrasyonsuz hatayı 3,3°'ye çıkarıyor. Açı ölçeği üzerinde 9 noktada (22,5° arayla) alınan kalibrasyon tablosu hatayı 0,17°'ye indiriyor.
