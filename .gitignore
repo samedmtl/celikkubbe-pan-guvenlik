@@ -1,0 +1,12 @@
+# Gizli bilgiler
+.env
+.env.*
+*.pem
+*.key
+kaggle.json
+
+# Geçici dosyalar
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
